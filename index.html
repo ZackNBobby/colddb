@@ -1296,9 +1296,10 @@ function closingModal(existing=null){
       <div class="fg"><label>Client Name</label>
         <div style="position:relative">
           <input id="cm_name" placeholder="Search prospect name…" value="${esc(existing?.name||'')}" autocomplete="off"
-            oninput="window._cmNameSearch()"
+            oninput="window._cmNameSearch();const h=document.getElementById('cm_prospect_id');if(h)h.value='';"
             onblur="setTimeout(()=>{const d=document.getElementById('cm_name_drop');if(d)d.style.display='none'},160)"/>
           <div id="cm_name_drop" style="display:none;position:absolute;top:calc(100% + 3px);left:0;right:0;z-index:200;background:rgba(6,13,24,.97);border:1px solid rgba(240,165,0,.2);border-radius:10px;overflow:hidden;max-height:220px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.55)"></div>
+          <input type="hidden" id="cm_prospect_id" value="${esc(existing?.prospectId||'')}"/>
         </div>
       </div>
       <div class="fg"><label>Date Closed</label><input id="cm_date" type="date" value="${existing?.closedDate||new Date().toISOString().slice(0,10)}"/></div>
@@ -1392,8 +1393,10 @@ function closingModal(existing=null){
     const inp=document.getElementById('cm_name');
     const drop=document.getElementById('cm_name_drop');
     const batchSel=document.getElementById('cm_batch');
+    const pidInput=document.getElementById('cm_prospect_id');
     if(inp)inp.value=p.preferredName||p.name||'';
     if(drop)drop.style.display='none';
+    if(pidInput)pidInput.value=id;
     if(batchSel&&p.batch){
       for(const opt of batchSel.options){
         if(opt.value.startsWith(p.batch+'|')){opt.selected=true;break;}
@@ -1467,12 +1470,13 @@ function closingModal(existing=null){
     const commission=parseFloat(document.getElementById('cm_comm').value)||0;
     const closedDate=document.getElementById('cm_date').value;
     const notes=document.getElementById('cm_notes').value.trim();
+    const prospectId=document.getElementById('cm_prospect_id')?.value||'';
     if(!name){toast('Please enter a client name');return;}
     if(!batchVal){toast('Please select a batch');return;}
     if(!ape){toast('Please enter an APE amount');return;}
     const[batchName,batchType]=batchVal.split('|');
     const riders=cmRiders.map(r=>({name:r.name,term:r.term||'',premium:parseFloat(r.premium)||0}));
-    const data={name,batchName,batchType,product,term,ape,commission,riders,closedDate,notes};
+    const data={name,batchName,batchType,product,term,ape,commission,riders,closedDate,notes,prospectId};
     try{
       if(isEdit){
         await updateDoc(doc(db,'closings',existing.id),data);
@@ -1482,7 +1486,27 @@ function closingModal(existing=null){
       }else{
         const ref=await addDoc(collection(db,'closings'),{...data,createdAt:serverTimestamp()});
         closings.unshift({id:ref.id,...data});
-        toast('Closing logged ✓');
+        // Auto-cascade pipeline on the linked prospect
+        if(prospectId){
+          const linked=prospects.find(x=>x.id===prospectId);
+          if(linked){
+            const cascade={
+              pickedUp:true,contacted:true,meetingSet:true,met:true,purchased:true,
+              status:'Converted'
+            };
+            if(!linked.contactedDate)cascade.contactedDate=closedDate||today();
+            if(!linked.metDate)cascade.metDate=closedDate||today();
+            if(!linked.purchasedDate)cascade.purchasedDate=closedDate||today();
+            // calledCount is intentionally NOT touched — not a new call
+            await updateProspect(prospectId,cascade,true);
+            renderList();
+            toast(`Closing logged ✓ — ${linked.name} marked as Converted`);
+          }else{
+            toast('Closing logged ✓');
+          }
+        }else{
+          toast('Closing logged ✓');
+        }
       }
       modal.remove();
       renderSales();

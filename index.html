@@ -124,6 +124,31 @@
     .funnel-count{font-size:11px;font-weight:700;min-width:60px;color:var(--muted);}
     .funnel-pct{font-size:10px;color:var(--dim);min-width:38px;text-align:right;}
 
+    /* Home page: type toggle, folds, expired */
+    .dash-top{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:18px;}
+    .dash-toggle{display:inline-flex;gap:4px;padding:4px;background:rgba(10,20,36,.8);border:1px solid var(--border);border-radius:14px;flex-wrap:wrap;}
+    .dash-tg{background:transparent;border:1px solid transparent;color:var(--dim);border-radius:10px;padding:8px 18px;font-size:14px;font-weight:800;cursor:pointer;font-family:'Inter',sans-serif;display:flex;flex-direction:column;align-items:flex-start;gap:1px;transition:all .15s;}
+    .dash-tg span{font-size:10px;font-weight:600;opacity:.8;}
+    .dash-tg:hover{color:var(--text);}
+    .dash-tg.on{color:#000;background:linear-gradient(135deg,var(--gold2),var(--gold));}
+    .dash-tg.on.t-axs{background:linear-gradient(135deg,#e9d5ff,#c084fc);}
+    .dash-tg.on.t-organic{background:linear-gradient(135deg,#fdba74,#fb923c);}
+    .dash-search{position:relative;flex:1;min-width:240px;}
+    .dash-fold{margin:0 0 22px;border:1px solid var(--border);border-radius:14px;background:rgba(6,13,24,.5);padding:0 16px;}
+    .dash-fold>summary{cursor:pointer;padding:13px 0;font-size:12px;font-weight:700;color:var(--dim);text-transform:uppercase;letter-spacing:.08em;list-style:none;display:flex;align-items:center;gap:8px;}
+    .dash-fold>summary::-webkit-details-marker{display:none;}
+    .dash-fold>summary::before{content:'▸';transition:transform .15s;}
+    .dash-fold[open]>summary::before{transform:rotate(90deg);}
+    .dash-fold[open]{padding-bottom:16px;}
+    .dash-fold .funnel-wrap{margin-bottom:0;}
+    .dash-fold-n{background:rgba(255,255,255,.08);border-radius:10px;padding:0 8px;font-size:11px;color:var(--text);}
+    .batch-card.is-expired{opacity:.72;filter:saturate(.65);}
+    .batch-card.is-expired:hover{opacity:1;filter:none;}
+    .batch-exp-btn{margin-top:12px;display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:5px 11px;border-radius:8px;border:1px solid rgba(248,113,113,.35);color:#f87171;background:rgba(248,113,113,.08);cursor:pointer;transition:all .15s;}
+    .batch-exp-btn:hover{background:rgba(248,113,113,.2);}
+    .batch-exp-btn.on{border-color:rgba(74,222,128,.4);color:#4ade80;background:rgba(74,222,128,.08);}
+    .batch-exp-btn.on:hover{background:rgba(74,222,128,.2);}
+    .batch-exp-tag{display:inline-block;margin-top:5px;font-size:9px;font-weight:800;letter-spacing:.08em;color:#f87171;border:1px solid rgba(248,113,113,.4);border-radius:5px;padding:1px 6px;}
     /* Batch cards */
     .batch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-bottom:28px;}
     .batch-card{background:rgba(6,13,24,.75);border:1px solid var(--border);border-radius:16px;padding:18px;cursor:pointer;backdrop-filter:blur(12px);transition:all .22s;position:relative;overflow:hidden;}
@@ -797,23 +822,32 @@
   <div id="dashView" style="display:none;flex:1;overflow-y:auto;padding:24px 28px;">
     <div style="max-width:1300px;margin:0 auto;">
 
-    <div class="dash-hero" id="dashHero"></div>
-
-    <div id="weekSummary" style="margin-bottom:20px"></div>
-
-    <div class="dash-section-title">Conversion Funnel</div>
-    <div class="funnel-wrap" id="funnelWrap"></div>
-
-    <div style="margin-bottom:20px;position:relative;">
-      <input class="filter-input" id="dashSearch" type="text" placeholder="🔍 Search across all batches…" oninput="window._dashSearch(this.value)" style="width:100%;box-sizing:border-box;"/>
-      <div id="dashSearchResults" style="display:none;margin-top:8px;background:rgba(6,13,24,.97);border:1px solid rgba(240,165,0,.15);border-radius:12px;overflow:hidden;max-height:360px;overflow-y:auto;"></div>
+    <div class="dash-top">
+      <div class="dash-toggle" id="dashToggle"></div>
+      <div class="dash-search">
+        <input class="filter-input" id="dashSearch" type="text" placeholder="🔍 Search across all batches…" oninput="window._dashSearch(this.value)" style="width:100%;box-sizing:border-box;"/>
+        <div id="dashSearchResults" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:50;margin-top:6px;background:rgba(6,13,24,.97);border:1px solid rgba(240,165,0,.15);border-radius:12px;overflow:hidden;max-height:360px;overflow-y:auto;"></div>
+      </div>
     </div>
+
+    <div class="dash-hero" id="dashHero"></div>
 
     <div class="dash-section-title" style="margin-top:4px">
       Batches
       <button class="btn btn-secondary" style="font-size:11px;padding:4px 10px;margin-left:8px" onclick="window._addBatch()">+ Add Batch</button>
     </div>
     <div class="batch-grid" id="batchGrid"></div>
+
+    <details class="dash-fold" id="expiredWrap" style="display:none">
+      <summary>⏳ Expired batches <span class="dash-fold-n" id="expiredCount"></span></summary>
+      <div class="batch-grid" id="expiredGrid" style="margin:14px 0 0"></div>
+    </details>
+
+    <details class="dash-fold">
+      <summary>📊 This week &amp; conversion funnel</summary>
+      <div id="weekSummary" style="margin:6px 0 16px"></div>
+      <div class="funnel-wrap" id="funnelWrap"></div>
+    </details>
 
     </div>
   </div>
@@ -1170,9 +1204,9 @@ window._saveBatchExpiry=async(batchId,val)=>{
   if(_batchExpiryOutsideHandler)document.removeEventListener('click',_batchExpiryOutsideHandler);
   const batch=batches.find(b=>b.id===batchId);if(!batch)return;
   try{
-    await updateDoc(doc(db,'batches',batchId),{expiryDate:val});
-    batch.expiryDate=val;
-    renderBatchGrid();
+    await updateDoc(doc(db,'batches',batchId),{expiryDate:val,expiredState:''});
+    batch.expiryDate=val;batch.expiredState='';
+    renderDashboard();
     toast(val?`Expiry date saved: ${fmtLeadsDate(val)} ✓`:'Expiry date cleared ✓');
   }catch(e){toast('Error: '+e.message);}
 };
@@ -2627,7 +2661,38 @@ window._viewNotes=()=>{
 };
 
 // ── Dashboard render ──
+// ── Home page: Ekko / AXS toggle + expired batches ──
+let dashType='ekko';
+try{dashType=localStorage.getItem('dashType')||'ekko';}catch(e){}
+// A batch is "expired" if you pressed Expired on it, OR its expiry date has passed
+// (unless you pressed "Mark active" to override the date).
+const batchExpired=b=>b.expiredState==='expired'||(b.expiredState!=='active'&&!!b.expiryDate&&b.expiryDate<today());
+const dashBatches=()=>batches.filter(b=>(b.type||'ekko')===dashType);
+function dashProspects(){const names=new Set(dashBatches().map(b=>b.name));return prospects.filter(p=>names.has(p.batch));}
+function renderDashToggle(){
+  const el=document.getElementById('dashToggle');if(!el)return;
+  const types=knownBatchTypes().filter(t=>t==='ekko'||t==='axs'||batches.some(b=>b.type===t));
+  if(!types.includes(dashType))dashType=types[0];
+  el.innerHTML=types.map(t=>{
+    const bs=batches.filter(b=>(b.type||'ekko')===t),names=new Set(bs.map(b=>b.name));
+    const n=prospects.filter(p=>names.has(p.batch)).length;
+    return `<button class="dash-tg t-${esc(t)} ${t===dashType?'on':''}" data-t="${esc(t)}" onclick="window._setDashType(this.dataset.t)">${esc(typeLabel(t))}<span>${bs.length} batch${bs.length===1?'':'es'} · ${n} leads</span></button>`;
+  }).join('');
+}
+window._setDashType=t=>{dashType=t;try{localStorage.setItem('dashType',t);}catch(e){}renderDashboard();};
+window._toggleBatchExpired=async bid=>{
+  const b=batches.find(x=>x.id===bid);if(!b)return;
+  const next=batchExpired(b)?'active':'expired';
+  try{
+    await updateDoc(doc(db,'batches',bid),{expiredState:next});
+    b.expiredState=next;
+    renderDashboard();
+    toast(next==='expired'?`${b.name} moved to Expired ✓`:`${b.name} is active again ✓`);
+  }catch(e){toast('Error: '+e.message);}
+};
+
 function renderDashboard(){
+  renderDashToggle();
   renderHeroStats();
   renderWeekSummary();
   renderFunnel();
@@ -2646,11 +2711,12 @@ function renderWeekSummary(){
   const monStr=mon.toISOString().slice(0,10);
   const sunStr=sun.toISOString().slice(0,10);
   const inWeek=d=>d&&d>=monStr&&d<=sunStr;
-  const calledWk=prospects.filter(p=>inWeek(p.lastCalledDate)).length;
+  const dP=dashProspects();
+  const calledWk=dP.filter(p=>inWeek(p.lastCalledDate)).length;
   // Appts SET this week = called this week and meeting is booked
-  const apptsSetWk=prospects.filter(p=>inWeek(p.lastCalledDate)&&p.meetingSet).length;
+  const apptsSetWk=dP.filter(p=>inWeek(p.lastCalledDate)&&p.meetingSet).length;
   el.innerHTML=`
-    <div class="week-summary-label">This week &nbsp;<span style="font-weight:400;opacity:.6">${weekLabel}</span></div>
+    <div class="week-summary-label">${esc(typeLabel(dashType))} · This week &nbsp;<span style="font-weight:400;opacity:.6">${weekLabel}</span></div>
     <div class="week-summary">
       <div class="week-stat"><span style="font-size:13px">📞</span><span class="week-stat-num" style="color:#60a5fa">${calledWk}</span><span class="week-stat-label">called this week</span></div>
       <div class="week-stat"><span style="font-size:13px">📅</span><span class="week-stat-num" style="color:#c084fc">${apptsSetWk}</span><span class="week-stat-label">appts set this week</span></div>
@@ -2658,12 +2724,13 @@ function renderWeekSummary(){
 }
 
 function renderHeroStats(){
-  const fc=getFunnelCounts(prospects);
+  const dP=dashProspects(),dB=dashBatches();
+  const fc=getFunnelCounts(dP);
   const convRate=fc.total?((fc.converted/fc.total)*100).toFixed(1):0;
   const meetRate=fc.called?((fc.met/fc.called)*100).toFixed(1):0;
-  const notesCount=prospects.filter(hasUserNotes).length;
+  const notesCount=dP.filter(hasUserNotes).length;
   document.getElementById('dashHero').innerHTML=`
-    <div class="hero-card" style="animation-delay:.03s"><div class="hero-label">Total Leads</div><div class="hero-value">${fc.total}</div><div class="hero-sub">across ${batches.length} batches</div></div>
+    <div class="hero-card" style="animation-delay:.03s"><div class="hero-label">Total Leads</div><div class="hero-value">${fc.total}</div><div class="hero-sub">across ${dB.length} ${esc(typeLabel(dashType))} batch${dB.length===1?'':'es'}</div></div>
     <div class="hero-card" style="animation-delay:.09s"><div class="hero-label">Called</div><div class="hero-value">${fc.called}</div><div class="hero-sub">${fc.total?((fc.called/fc.total)*100).toFixed(1):0}% of all leads</div></div>
     <div class="hero-card" style="animation-delay:.15s"><div class="hero-label">Met</div><div class="hero-value">${fc.met}</div><div class="hero-sub">${meetRate}% of those called</div></div>
     <div class="hero-card" style="animation-delay:.21s"><div class="hero-label">Converted</div><div class="hero-value">${fc.converted}</div><div class="hero-sub">${convRate}% overall conversion</div></div>
@@ -2688,7 +2755,7 @@ function getFunnelCounts(arr){
 }
 
 function renderFunnel(){
-  const fc=getFunnelCounts(prospects);
+  const fc=getFunnelCounts(dashProspects());
   const rows=[
     {label:'Total',    n:fc.total,    base:fc.total,    color:'#6b7a8d',sub:'all prospects'},
     {label:'Called',   n:fc.called,   base:fc.total,    color:'#60a5fa',sub:'% of total'},
@@ -2714,8 +2781,10 @@ function renderFunnel(){
 
 function renderBatchGrid(){
   const statusColors={New:'#6b7a8d',Called:'#60a5fa',Contacted:'#2dd4bf','Meeting Set':'#c084fc',Met:'#fbbf24',Converted:'#4ade80',Cold:'#f87171',Cancelled:'#6b7280'};
-  let html='';
-  batches.forEach(b=>{
+  let html='',htmlExp='',nExp=0;
+  batches.forEach((b,bIdx)=>{
+    if((b.type||'ekko')!==dashType)return;
+    const isExp=batchExpired(b);
     const bProspects=prospects.filter(p=>p.batch===b.name);
     const total=bProspects.length;
     const fc=getFunnelCounts(bProspects);
@@ -2757,7 +2826,7 @@ function renderBatchGrid(){
     if(apptToday.length)apptBadge=`<div class="appt-badge today"><span class="appt-ping"></span>${apptToday.length} appt today!</div>`;
     else if(apptSoon.length)apptBadge=`<div class="appt-badge soon"><span class="appt-ping"></span>${apptSoon.length} appt in 3 days</div>`;
     else if(apptWeek.length)apptBadge=`<div class="appt-badge week"><span class="appt-ping"></span>${apptWeek.length} appt this fortnight</div>`;
-    html+=`<div class="batch-card ${b.type==='organic'?'type-organic':''}" data-bname="${esc(b.name)}">
+    const cardHtml=`<div class="batch-card ${b.type==='organic'?'type-organic':''} ${isExp?'is-expired':''}" data-bname="${esc(b.name)}" data-bidx="${bIdx}">
       ${apptBadge}
       <div class="batch-card-actions">
         <div class="batch-action-btn" data-action="rename" data-bid="${b.id}" title="Rename">✎</div>
@@ -2769,14 +2838,17 @@ function renderBatchGrid(){
           <div class="batch-card-name">${esc(b.name)}</div>
           <div class="batch-date-btn ${b.leadsDate?'batch-date-set':''}" data-action="date" data-bid="${b.id}">📅 ${b.leadsDate?fmtLeadsDate(b.leadsDate):'Set leads date'}</div>
           <div class="batch-date-btn ${b.expiryDate?'batch-date-set':''} ${b.expiryDate&&b.expiryDate<today()?'batch-date-expired':''}" data-action="expiry" data-bid="${b.id}">⏳ ${b.expiryDate?('Exp: '+fmtLeadsDate(b.expiryDate)):'Set expiry date'}</div>
+          ${isExp?'<div class="batch-exp-tag">EXPIRED</div>':''}
         </div>
         <span class="batch-type-tag ${typeTagClass(b.type)}">${typeLabel(b.type)}</span>
       </div>
       <div class="batch-card-count">${total}</div>
       <div class="batch-card-sub">${total===1?'prospect':'prospects'}</div>
       ${total?`<div class="batch-progress-wrap" title="Called: ${fc.called} | Contacted: ${fc.contacted} | Appt: ${fc.apptSet} | Met: ${fc.met} | Converted: ${fc.converted}">${[{n:fc.called,c:'#60a5fa'},{n:fc.contacted,c:'#2dd4bf'},{n:fc.apptSet,c:'#c084fc'},{n:fc.met,c:'#fbbf24'},{n:fc.converted,c:'#4ade80'}].map(s=>`<div class="batch-progress-seg" style="width:${(s.n/total*100).toFixed(1)}%;background:${s.c}"></div>`).join('')}</div><div class="batch-funnel">${funnelRows}</div>${coldLine}${typeLine}`:'<div style="color:var(--dim);font-size:11px;padding:8px 0">No data yet — import a CSV to get started.</div>'}
+      <div class="batch-exp-btn ${isExp?'on':''}" data-action="toggleexp" data-bid="${b.id}" title="${isExp?'Put this batch back in your active list':'This batch is finished — move it to Expired (no date needed)'}">${isExp?'↩ Mark active':'⏳ Mark expired'}</div>
       <div class="batch-drag-handle" title="Drag to reorder">⠿</div>
     </div>`;
+    if(isExp){htmlExp+=cardHtml;nExp++;}else html+=cardHtml;
   });
   // Add new batch card
   html+=`<div class="batch-card batch-card-add" onclick="window._addBatch()">
@@ -2784,13 +2856,17 @@ function renderBatchGrid(){
     <div class="batch-card-add-label">Add New Batch</div>
   </div>`;
   document.getElementById('batchGrid').innerHTML=html;
+  const eg=document.getElementById('expiredGrid');if(eg)eg.innerHTML=htmlExp;
+  const ew=document.getElementById('expiredWrap');if(ew)ew.style.display=nExp?'':'none';
+  const ec=document.getElementById('expiredCount');if(ec)ec.textContent=nExp;
   setupBatchDrag();
 }
 
 let _dragSrcIdx=null;
 function setupBatchDrag(){
-  const cards=[...document.querySelectorAll('#batchGrid .batch-card:not(.batch-card-add)')];
-  cards.forEach((card,idx)=>{
+  const cards=[...document.querySelectorAll('#batchGrid .batch-card:not(.batch-card-add), #expiredGrid .batch-card')];
+  cards.forEach(card=>{
+    const idx=Number(card.dataset.bidx);   // real position in the full batch list (the home page now shows one type at a time)
     // Card is NOT draggable by default — only becomes draggable when grabbing the handle.
     // This prevents draggable="true" from eating click events (a Chrome quirk).
 
@@ -2804,6 +2880,7 @@ function setupBatchDrag(){
         else if(action==='delete')window._deleteBatch(bid);
         else if(action==='date')window._pickBatchDate(bid,btn);
         else if(action==='expiry')window._pickBatchExpiry(bid,btn);
+        else if(action==='toggleexp')window._toggleBatchExpired(bid);
       });
     });
     // Card body — only fires when no action element caught it
@@ -2867,6 +2944,7 @@ window._addBatch=()=>{
       <button class="btn btn-primary" onclick="window._submitBatch()">Add Batch</button>
     </div></div>`;
   document.body.appendChild(modal);
+  {const sel=document.getElementById('bm_type');if(sel&&[...sel.options].some(o=>o.value===dashType))sel.value=dashType;}
   setTimeout(()=>document.getElementById('bm_name')?.focus(),50);
 };
 window._toggleNewType=()=>{

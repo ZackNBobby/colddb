@@ -581,6 +581,22 @@
     .stats-funnel-arrow{color:rgba(255,255,255,.15);font-size:14px;flex-shrink:0;padding:0 2px;margin-bottom:14px;}
     .stats-appt-toggle{display:flex;align-items:center;gap:5px;margin-top:12px;padding-top:10px;border-top:1px solid rgba(255,255,255,.05);font-size:11px;font-weight:600;color:#c084fc;cursor:pointer;user-select:none;width:fit-content;}
     .stats-appt-toggle:hover{opacity:.8;}
+    .cl-toggle{color:#60a5fa;}
+    .cl-list{margin-top:8px;flex-direction:column;gap:4px;}
+    .cl-batch{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);}
+    .cl-batch b{background:rgba(240,165,0,.14);border-radius:9px;padding:0 7px;color:var(--gold);}
+    .cl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;padding:6px 10px;background:rgba(96,165,250,.06);border:1px solid rgba(96,165,250,.16);border-radius:7px;}
+    .cl-name{font-weight:700;color:var(--text);min-width:120px;cursor:pointer;}
+    .cl-name:hover{color:var(--gold);text-decoration:underline;}
+    .cl-steps{flex:1;display:flex;gap:4px;flex-wrap:wrap;min-width:90px;}
+    .cl-steps i{font-style:normal;font-size:10px;padding:1px 7px;border-radius:8px;background:rgba(45,212,191,.12);color:#2dd4bf;}
+    .cl-steps em{font-size:10px;color:var(--dim);font-style:normal;}
+    .cl-date{min-width:132px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:3px 6px;font-size:11px;font-family:'Inter',sans-serif;color-scheme:dark;}
+    .cl-del{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.35);color:#f87171;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;}
+    .cl-del:hover{background:rgba(248,113,113,.2);}
+    .cl-help{font-size:10px;color:var(--dim);margin-top:4px;line-height:1.6;}
+    .cl-undo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;margin:0 0 14px;padding:9px 14px;border-radius:10px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:#fbbf24;}
+    .cl-undo button{background:transparent;border:1px solid rgba(245,158,11,.5);color:#fbbf24;border-radius:7px;padding:3px 10px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;}
     .stats-appt-list{margin-top:8px;display:flex;flex-direction:column;gap:4px;}
     .stats-appt-item{display:flex;align-items:center;gap:8px;font-size:11px;padding:6px 10px;background:rgba(192,132,252,.06);border:1px solid rgba(192,132,252,.15);border-radius:7px;}
     .stats-appt-item-name{font-weight:700;color:var(--text);min-width:120px;}
@@ -2471,6 +2487,8 @@ function showDashboard(){
   renderDashboard();
 }
 
+let _statsOpenLists=new Set();   // which 'Who I called' lists are open (kept open when the page refreshes)
+let _statsLastRemoved=null;      // for the Undo button
 let _statsMode='week'; // 'week' | 'month'
 let _statsMonthOffset=0; // 0=current month, -1=prev, etc.
 
@@ -2490,6 +2508,7 @@ function _statsRange(start,end){
   const apptProspects=prospects.filter(p=>p.appointmentDate&&p.appointmentDate>=start&&p.appointmentDate<=end);
   return{
     called:calledInPeriod.length,
+    calledProspects:calledInPeriod,
     contacted:calledInPeriod.filter(p=>p.pickedUp||p.contacted).length,
     appts:calledInPeriod.filter(p=>p.meetingSet).length,
     apptProspects,
@@ -2548,6 +2567,33 @@ function renderStatsView(){
     </div>`:''}
   </div>`;
 
+  // "Who I called" — grouped by batch. Fix the date, or remove a call that shouldn't count.
+  const calledListHtml=(listId,list)=>{
+    if(!list.length)return'';
+    const open=_statsOpenLists.has(listId);
+    const byBatch={};
+    list.forEach(p=>{(byBatch[p.batch||'No batch']=byBatch[p.batch||'No batch']||[]).push(p);});
+    const groups=Object.keys(byBatch).sort().map(bn=>{
+      const rows=byBatch[bn].sort((a,b)=>(b.lastCalledDate||'').localeCompare(a.lastCalledDate||'')||(a.name||'').localeCompare(b.name||'')).map(p=>{
+        const steps=[(p.pickedUp||p.contacted)?'Contacted':'',p.meetingSet?'Appt':'',p.met?'Met':'',p.purchased?'Converted':''].filter(Boolean);
+        return`<div class="cl-row">
+          <span class="cl-name" title="Open this lead" onclick="window._statsOpenLead('${p.id}')">${esc(p.preferredName||p.name||'—')}</span>
+          <span class="cl-steps">${steps.length?steps.map(x=>`<i>${x}</i>`).join(''):'<em>no ticks yet</em>'}</span>
+          <input class="cl-date" type="date" value="${esc(p.lastCalledDate||'')}" title="Day you really called" onchange="window._statsSetCallDate('${p.id}',this.value)"/>
+          <button class="cl-del" title="Don't count this as a call in my stats" onclick="window._statsRemoveCall('${p.id}')">🗑 Remove</button>
+        </div>`;
+      }).join('');
+      return`<div class="cl-batch"><span>${esc(bn)}</span><b>${byBatch[bn].length}</b></div>${rows}`;
+    }).join('');
+    return`<div class="stats-appt-toggle cl-toggle" onclick="window._toggleCalledList('${listId}')">
+        <span id="clarr-${listId}" style="display:inline-block;transition:transform .2s;${open?'transform:rotate(90deg)':''}">▶</span> 👥 Who I called (${list.length}) — by batch
+      </div>
+      <div id="cl-list-${listId}" class="cl-list" style="display:${open?'flex':'none'}">${groups}
+        <div class="cl-help">Wrong day? Change the date to when you really called. Shouldn't count at all? Tap Remove. Your ticks stay as they are.</div>
+      </div>`;
+  };
+  const undoBar=_statsLastRemoved?`<div class="cl-undo">Removed <b>${esc(_statsLastRemoved.name)}</b> from the call stats. <button onclick="window._statsUndoRemove()">↩ Undo</button></div>`:'';
+
   // Build appt list HTML for a set of prospects
   const apptListHtml=(listId,apptProspects)=>{
     if(!apptProspects.length)return'';
@@ -2588,6 +2634,7 @@ function renderStatsView(){
       <div class="stats-sum-card"><div class="stats-sum-num" style="color:#fbbf24">${mTot.met}<span style="font-size:13px;opacity:.7;margin-left:6px">${pct(mTot.met,mTot.called)}</span></div><div class="stats-sum-label">🤝 Met</div></div>
       <div class="stats-sum-card"><div class="stats-sum-num" style="color:#4ade80">${mTot.converted}<span style="font-size:13px;opacity:.7;margin-left:6px">${pct(mTot.converted,mTot.called)}</span></div><div class="stats-sum-label">✅ Converted</div></div>
     </div>
+    ${calledListHtml('mcalls-'+mStart.slice(0,7),mTot.calledProspects)}
     ${apptListHtml('month-'+mStart.slice(0,7),mTot.apptProspects)}`;
 
     const cards=weeks.map(w=>{
@@ -2612,11 +2659,12 @@ function renderStatsView(){
           ${fArr}
           ${fStep(s.converted,pct(s.converted,s.called),'✅ Converted','#4ade80',!s.converted)}
         </div>
+        ${calledListHtml('calls-'+lid,s.calledProspects)}
         ${apptListHtml(lid,s.apptProspects)}
       </div>`;
     }).join('');
 
-    el.innerHTML=navHtml+`<div class="dash-section-title" style="margin-bottom:10px">${monthLabel} — Monthly Total</div>`+mSummary+
+    el.innerHTML=navHtml+undoBar+`<div class="dash-section-title" style="margin-bottom:10px">${monthLabel} — Monthly Total</div>`+mSummary+
       `<div class="dash-section-title" style="margin-top:20px;margin-bottom:10px">Weekly Breakdown</div>`+cards+
       `<div style="margin-top:12px;font-size:10px;color:var(--dim);line-height:1.7">
         % = of calls made this period &nbsp;·&nbsp; Appt list shows meetings scheduled for this period
@@ -2641,14 +2689,51 @@ function renderStatsView(){
             <span class="stats-month-stat"><span style="color:#4ade80">✅</span>&nbsp;<span class="stats-month-stat-num" style="color:#4ade80;${!s.converted?'opacity:.3':''}">${s.converted||'—'}</span>&nbsp;<span style="color:var(--dim);font-size:10px">conv.</span>&nbsp;<span style="color:#4ade80;font-size:10px;opacity:.7">${s.called?'('+pct(s.converted,s.called)+')':''}</span></span>
           </div>
         </div>
+        ${calledListHtml('calls-'+m.key,s.calledProspects)}
         ${apptListHtml(m.key,s.apptProspects)}
       </div>`;
     }).join('');
-    el.innerHTML=navHtml+`<div style="display:flex;flex-direction:column;gap:8px">${rows}</div>
+    el.innerHTML=navHtml+undoBar+`<div style="display:flex;flex-direction:column;gap:8px">${rows}</div>
       <div style="margin-top:16px;font-size:10px;color:var(--dim)">% = of calls made this period &nbsp;·&nbsp; Appt list shows meetings scheduled for this period</div>`;
   }
 }
 
+window._toggleCalledList=id=>{
+  const list=document.getElementById('cl-list-'+id),arr=document.getElementById('clarr-'+id);
+  if(!list)return;
+  const open=list.style.display==='none';
+  list.style.display=open?'flex':'none';
+  if(arr)arr.style.transform=open?'rotate(90deg)':'';
+  if(open)_statsOpenLists.add(id);else _statsOpenLists.delete(id);
+};
+// Change the day a lead was really called (moves them to the right week)
+window._statsSetCallDate=async(id,val)=>{
+  const p=prospects.find(x=>x.id===id);if(!p||!val)return;
+  await updateProspect(id,{lastCalledDate:val},true);
+  toast(`${p.preferredName||p.name||'Lead'}: call date set to ${fmtShortDate(val)} ✓`);
+  renderStatsView();
+};
+// Take a lead out of the call stats (clears only the "last called" date; ticks are untouched)
+window._statsRemoveCall=async id=>{
+  const p=prospects.find(x=>x.id===id);if(!p)return;
+  const nm=p.preferredName||p.name||'this lead';
+  if(!confirm(`Remove ${nm} from your call stats?\n\nOnly the "last called" date is cleared. Your ticks (Contacted, Appt, Met…) stay as they are.\nYou can undo it right after.`))return;
+  _statsLastRemoved={id,name:nm,date:p.lastCalledDate||''};
+  await updateProspect(id,{lastCalledDate:''},true);
+  renderStatsView();
+};
+window._statsUndoRemove=async()=>{
+  const r=_statsLastRemoved;if(!r)return;
+  _statsLastRemoved=null;
+  await updateProspect(r.id,{lastCalledDate:r.date},true);
+  toast(`${r.name} is back in your stats ✓`);
+  renderStatsView();
+};
+window._statsOpenLead=id=>{
+  const p=prospects.find(x=>x.id===id);if(!p)return;
+  showProspects(p.batch||'');
+  setTimeout(()=>window._select(id),80);
+};
 window._statsSetMode=mode=>{_statsMode=mode;_statsMonthOffset=0;renderStatsView();};
 window._statsNav=dir=>{_statsMonthOffset=Math.min(0,_statsMonthOffset+dir);renderStatsView();};
 window._toggleApptList=id=>{

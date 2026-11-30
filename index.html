@@ -566,9 +566,16 @@
     .stats-month-stats{display:flex;gap:16px;flex:1;flex-wrap:wrap;}
     .stats-month-stat{font-size:11px;display:flex;align-items:center;gap:4px;}
     .stats-month-stat-num{font-weight:800;}
-    .stats-week-card{background:rgba(6,13,24,.75);border:1px solid var(--border);border-radius:12px;padding:14px 16px;margin-bottom:10px;transition:border-color .15s;}
+    .stats-cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px;align-items:start;}
+    .stats-week-card{background:rgba(6,13,24,.75);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:0;transition:border-color .15s;min-width:0;}
+    .stats-week-card.open{grid-column:1/-1;}
+    .stats-week-card .stats-funnel-row{display:grid;grid-template-columns:repeat(5,1fr);gap:2px;overflow:visible;}
+    .stats-week-card .stats-funnel-step{min-width:0;padding:4px 0;border-radius:8px;}
+    .stats-week-card .stats-funnel-val{font-size:17px;}
+    .stats-week-card .stats-funnel-lbl{font-size:9px;white-space:normal;}
+    .stats-week-card .stats-appt-toggle{margin-top:6px;padding-top:6px;font-size:10px;}
     .stats-week-card.current-week{border-color:rgba(240,165,0,.3);}
-    .stats-week-card-hdr{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+    .stats-week-card-hdr{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
     .stats-week-title{font-size:13px;font-weight:700;color:var(--text);}
     .stats-week-badge{font-size:9px;font-weight:800;color:var(--gold);background:var(--gold-glow);border:1px solid var(--gold-border);border-radius:4px;padding:2px 6px;letter-spacing:.05em;}
     .stats-mini-bar-wrap{flex:1;height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;}
@@ -2658,6 +2665,13 @@ function renderStatsView(){
     <div class="stats-funnel-pct" style="color:${color}">${val?pctStr:''}</div>
     <div class="stats-funnel-lbl">${label}</div>
   </div>`;
+  const funnelHtml=(s,lid)=>`<div class="stats-funnel-row">
+    ${fStep(s.called,'base','📞 Called','#60a5fa',!s.called,'calls-'+lid,'called')}
+    ${fStep(s.contacted,pct(s.contacted,s.called),'Contacted','#2dd4bf',!s.contacted,'calls-'+lid,'contacted')}
+    ${fStep(s.appts,pct(s.appts,s.called),'📅 Appt','#c084fc',!s.appts,'calls-'+lid,'appt')}
+    ${fStep(s.met,pct(s.met,s.called),'🤝 Met','#fbbf24',!s.met,'calls-'+lid,'met')}
+    ${fStep(s.converted,pct(s.converted,s.called),'✅ Conv.','#4ade80',!s.converted,'calls-'+lid,'converted')}
+  </div>`;
   const fArr=`<div class="stats-funnel-arrow">›</div>`;
 
   if(_statsMode==='week'){
@@ -2681,29 +2695,19 @@ function renderStatsView(){
       const isCurrent=w.start===currentWeekMon;
       const barW=maxCalls?Math.max((s.called/maxCalls)*100,s.called>0?5:0):0;
       const lid='w-'+w.start;
-      return`<div class="stats-week-card${isCurrent?' current-week':''}">
+      return`<div class="stats-week-card${isCurrent?' current-week':''}${_statsOpenLists.has('calls-'+lid)?' open':''}">
         <div class="stats-week-card-hdr">
           <span class="stats-week-title">${w.label}</span>
           ${isCurrent?`<span class="stats-week-badge">THIS WEEK</span>`:''}
           <div class="stats-mini-bar-wrap"><div class="stats-mini-bar-fill" style="width:${barW}%"></div></div>
         </div>
-        <div class="stats-funnel-row">
-          ${fStep(s.called,'base','📞 Called','#60a5fa',!s.called,'calls-'+lid,'called')}
-          ${fArr}
-          ${fStep(s.contacted,pct(s.contacted,s.called),'Contacted','#2dd4bf',!s.contacted,'calls-'+lid,'contacted')}
-          ${fArr}
-          ${fStep(s.appts,pct(s.appts,s.called),'📅 Appt Set','#c084fc',!s.appts,'calls-'+lid,'appt')}
-          ${fArr}
-          ${fStep(s.met,pct(s.met,s.called),'🤝 Met','#fbbf24',!s.met,'calls-'+lid,'met')}
-          ${fArr}
-          ${fStep(s.converted,pct(s.converted,s.called),'✅ Converted','#4ade80',!s.converted,'calls-'+lid,'converted')}
-        </div>
+        ${funnelHtml(s,lid)}
         ${detailHtml('calls-'+lid,s)}
       </div>`;
     }).join('');
 
     el.innerHTML=navHtml+undoBar+`<div class="dash-section-title" style="margin-bottom:10px">${monthLabel} — Monthly Total</div>`+mSummary+
-      `<div class="dash-section-title" style="margin-top:20px;margin-bottom:10px">Weekly Breakdown</div>`+cards+
+      `<div class="dash-section-title" style="margin-top:20px;margin-bottom:10px">Weekly Breakdown</div><div class="stats-cards-grid">${cards}</div>`+
       `<div style="margin-top:12px;font-size:10px;color:var(--dim);line-height:1.7">
         Numbers = people you called in this period and how far they got (% = of those called). Tap any number to see who.
       </div>`;
@@ -2716,21 +2720,17 @@ function renderStatsView(){
     }
     const rows=months.map(m=>{
       const s=_statsRange(m.start,m.end);
-      return`<div class="stats-month-row">
-        <div class="stats-month-hdr">
-          <div class="stats-month-name" style="${m.isCurrent?'color:var(--gold)':''}">${m.label}${m.isCurrent?' <span style="font-size:9px;font-weight:700;color:var(--gold)">← now</span>':''}</div>
-          <div class="stats-month-stats">
-            <span class="stats-month-stat"><span style="color:#60a5fa">📞</span>&nbsp;<span class="stats-month-stat-num" style="color:#60a5fa;${!s.called?'opacity:.3':''}">${s.called||'—'}</span>&nbsp;<span style="color:var(--dim);font-size:10px">calls</span></span>
-            <span class="stats-month-stat"><span style="color:#2dd4bf;font-size:10px">●</span>&nbsp;<span class="stats-month-stat-num" style="color:#2dd4bf;${!s.contacted?'opacity:.3':''}">${s.contacted||'—'}</span>&nbsp;<span style="color:var(--dim);font-size:10px">contacted</span>&nbsp;<span style="color:#2dd4bf;font-size:10px;opacity:.7">${s.called?'('+pct(s.contacted,s.called)+')':''}</span></span>
-            <span class="stats-month-stat"><span style="color:#c084fc">📅</span>&nbsp;<span class="stats-month-stat-num" style="color:#c084fc;${!s.appts?'opacity:.3':''}">${s.appts||'—'}</span>&nbsp;<span style="color:var(--dim);font-size:10px">appts</span>&nbsp;<span style="color:#c084fc;font-size:10px;opacity:.7">${s.called?'('+pct(s.appts,s.called)+')':''}</span></span>
-            <span class="stats-month-stat"><span style="color:#fbbf24">🤝</span>&nbsp;<span class="stats-month-stat-num" style="color:#fbbf24;${!s.met?'opacity:.3':''}">${s.met||'—'}</span>&nbsp;<span style="color:var(--dim);font-size:10px">met</span>&nbsp;<span style="color:#fbbf24;font-size:10px;opacity:.7">${s.called?'('+pct(s.met,s.called)+')':''}</span></span>
-            <span class="stats-month-stat"><span style="color:#4ade80">✅</span>&nbsp;<span class="stats-month-stat-num" style="color:#4ade80;${!s.converted?'opacity:.3':''}">${s.converted||'—'}</span>&nbsp;<span style="color:var(--dim);font-size:10px">conv.</span>&nbsp;<span style="color:#4ade80;font-size:10px;opacity:.7">${s.called?'('+pct(s.converted,s.called)+')':''}</span></span>
-          </div>
+      const lid=m.key;
+      return`<div class="stats-week-card${m.isCurrent?' current-week':''}${_statsOpenLists.has('calls-'+lid)?' open':''}">
+        <div class="stats-week-card-hdr">
+          <span class="stats-week-title">${m.label}</span>
+          ${m.isCurrent?`<span class="stats-week-badge">NOW</span>`:''}
         </div>
-        ${detailHtml('calls-'+m.key,s)}
+        ${funnelHtml(s,lid)}
+        ${detailHtml('calls-'+lid,s)}
       </div>`;
     }).join('');
-    el.innerHTML=navHtml+undoBar+`<div style="display:flex;flex-direction:column;gap:8px">${rows}</div>
+    el.innerHTML=navHtml+undoBar+`<div class="stats-cards-grid">${rows}</div>
       <div style="margin-top:16px;font-size:10px;color:var(--dim)">Numbers = people you called in this period and how far they got (% = of those called). Tap "See who" on a month to check.</div>`;
   }
 }
@@ -2743,6 +2743,7 @@ window._toggleCalledList=id=>{
   const open=list.style.display==='none';
   list.style.display=open?'flex':'none';
   if(arr)arr.style.transform=open?'rotate(90deg)':'';
+  list.closest('.stats-week-card')?.classList.toggle('open',open);
   if(open)_statsOpenLists.add(id);else _statsOpenLists.delete(id);
 };
 // Change the day a lead was really called (moves them to the right week)

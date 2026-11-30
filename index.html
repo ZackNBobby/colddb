@@ -651,6 +651,13 @@
     .ab-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:20px;font-size:12px;font-weight:700;color:var(--vc,#fff);border:1px solid var(--vc,#fff);background:color-mix(in srgb,var(--vc,#fff) 12%,transparent);}
     .ab-chip b{background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:0 7px;}
     .ab-chip.sm{padding:1px 8px;font-size:11px;}
+    .ab-pick-l{font-size:12px;color:var(--dim);font-weight:700;margin-bottom:6px;}
+    .ab-pickchip{cursor:pointer;opacity:.5;font-family:'Inter',sans-serif;}
+    .ab-pickchip:hover{opacity:.85;}
+    .ab-pickchip.on{opacity:1;box-shadow:0 0 0 2px var(--vc,#fff);}
+    .ab-quota{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);margin:2px 0 10px;flex-wrap:wrap;}
+    .ab-left{color:var(--gold);}
+    #abPickBar .ab-prev{margin-bottom:12px;}
     .ab-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;}
     .ab-controls .filter-input{width:190px;}
     .ab-check{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);cursor:pointer;}
@@ -3993,6 +4000,15 @@ let abVariants=[];            // [{id,kind,letter,nick,text,active,createdAt,liv
 let abTab='send',abKind='precall',abMetric='response';
 let abBatch='',abSearch='',abStatus='',abHideDone=true,abLogShow='pending';
 const abBusy=new Set();
+let abPick={precall:'',missed:''},abLeft={precall:0,missed:0};   // chosen template per type, and "leads left" in this run
+try{abPick={...abPick,...JSON.parse(localStorage.getItem('abPick')||'{}')};}catch(e){}
+function abSavePick(){try{localStorage.setItem('abPick',JSON.stringify(abPick));}catch(e){}}
+function abCurrentPick(kind){   // 'auto' or a template id
+  const live=abLive(kind);
+  if(abPick[kind]==='auto')return'auto';
+  if(live.some(v=>v.id===abPick[kind]))return abPick[kind];
+  return live[0]?live[0].id:'';
+}
 
 // ── small helpers ──
 const abKindInfo=k=>AB_KINDS.find(x=>x.key===k)||AB_KINDS[0];
@@ -4051,6 +4067,8 @@ function abNewVariant(kind,text='',nick=''){
 function abPickVariant(kind){
   const live=abLive(kind);
   if(!live.length)return null;
+  const sel=abCurrentPick(kind);
+  if(sel!=='auto')return live.find(v=>v.id===sel)||null;
   const epoch=live.reduce((m,v)=>(v.liveSince||'')>m?(v.liveSince||''):m,'');
   const sends=abAllSends().filter(s=>s.kind===kind&&s.sentAt>=epoch);
   const cnt=v=>sends.filter(s=>s.vid===v.id).length;
@@ -4119,14 +4137,7 @@ function renderAb(){
 function abSendHtml(){
   const live=abLive(abKind),ki=abKindInfo(abKind);
   const sends=abAllSends().filter(s=>s.kind===abKind);
-  let info;
-  if(!live.length){
-    info=`<div class="ab-warn">No templates are switched on for <b>${ki.label}</b> yet.
-      <button class="btn btn-primary" style="margin-left:8px" onclick="window._abTab('tmpl')">Add templates</button></div>`;
-  }else{
-    info=`<div class="ab-rot"><span class="ab-rot-l">Taking turns:</span>${live.map(v=>`<span class="ab-chip v${abIdx(v.letter)}">${v.letter}${v.nick?' · '+esc(v.nick):''} <b>${sends.filter(s=>s.vid===v.id).length}</b></span>`).join('')}</div>
-      ${live.length<2?`<div class="ab-warn">Only 1 template is on. Add a 2nd one to start split testing.</div>`:''}`;
-  }
+  const info=`<div id="abPickBar">${abPickBarHtml()}</div>`;
   const batches=[...new Set(abEkkoLeads().map(p=>p.batch).filter(Boolean))].sort();
   return `
     ${abKindBar()}
@@ -4147,6 +4158,29 @@ function abSendHtml(){
     <div class="ab-count" id="abListCount"></div>
     <div class="ab-list" id="abSendList"></div>`;
 }
+function abPickBarHtml(){
+  const live=abLive(abKind),ki=abKindInfo(abKind);
+  if(!live.length)return `<div class="ab-warn">No templates are switched on for <b>${ki.label}</b> yet.
+      <button class="btn btn-primary" style="margin-left:8px" onclick="window._abTab('tmpl')">Add templates</button></div>`;
+  const sends=abAllSends().filter(s=>s.kind===abKind);
+  const sel=abCurrentPick(abKind);
+  const chips=live.map(v=>`<button class="ab-chip ab-pickchip v${abIdx(v.letter)} ${sel===v.id?'on':''}" onclick="window._abPickV('${v.id}')">${v.letter}${v.nick?' · '+esc(v.nick):''} <b>${sends.filter(s=>s.vid===v.id).length}</b></button>`).join('')
+    +`<button class="ab-chip ab-pickchip ${sel==='auto'?'on':''}" style="--vc:#94a3b8" onclick="window._abPickV('auto')">🔄 Auto-rotate</button>`;
+  const cur=sel==='auto'?null:live.find(v=>v.id===sel);
+  const left=abLeft[abKind]||0;
+  const quota=cur?`<label class="ab-quota">Use it for the next
+      <input class="filter-input" id="abQuota" type="number" min="1" placeholder="no limit" value="${left||''}" style="width:84px" onchange="window._abQuota(this.value)"/> leads
+      ${left>0?`<b class="ab-left">${left} left</b>`:''}</label>`:'';
+  return `<div class="ab-pick-l">Send with:</div>
+    <div class="ab-rot">${chips}</div>
+    ${quota}
+    ${cur?`<div class="ab-prev"><span class="ab-prev-l">Will send (preview for Mr Tan)</span>${esc(abBuildMsg(cur.text,{gender:'M',name:'Tan'}))}</div>`
+         :`<div class="ab-meta" style="margin-bottom:8px">Takes turns between your templates automatically.</div>`}
+    ${live.length<2?`<div class="ab-warn" style="margin-top:8px">Only 1 template is on. Add a 2nd one to start split testing.</div>`:''}`;
+}
+function abUpdatePickBar(){const el=document.getElementById('abPickBar');if(el)el.innerHTML=abPickBarHtml();}
+window._abPickV=id=>{abPick[abKind]=id;abSavePick();abUpdatePickBar();};
+window._abQuota=v=>{abLeft[abKind]=Math.max(0,parseInt(v)||0);abUpdatePickBar();};
 window._abFilter=(k,v)=>{
   if(k==='batch')abBatch=v;else if(k==='status')abStatus=v;
   else if(k==='search')abSearch=v;else if(k==='hide')abHideDone=!!v;
@@ -4200,13 +4234,18 @@ window._abSend=pid=>{
   // open WhatsApp straight away (must happen on the click, or the browser blocks it)
   window.open(`https://wa.me/${n}?text=${encodeURIComponent(msg)}`,'_blank');
   abBusy.add(pid);
+  if(abLeft[abKind]>0&&abCurrentPick(abKind)!=='auto'){
+    abLeft[abKind]--;
+    if(abLeft[abKind]===0)setTimeout(()=>{toast(`✅ That's your batch of Template ${v.letter}! Pick the next template.`,6000);},700);
+    abUpdatePickBar();
+  }
   const entry={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:abKind,vid:v.id,sentAt:new Date().toISOString(),outcome:'pending'};
   const extra={lastCalledDate:today()};
   if(abKind==='missed'&&(!p.status||p.status==='New'))extra.status='Called';
   abSave(pid,[...(p.abSends||[]),entry],extra).then(ok=>{
     abBusy.delete(pid);
     if(ok){toast(`Template ${v.letter} opened ✓ — press Send in WhatsApp`);}
-    if(currentView==='ab'&&abTab==='send')abRenderList();
+    if(currentView==='ab'&&abTab==='send'){abRenderList();abUpdatePickBar();}
     if(currentView==='ab')renderAbTabsOnly();
   });
 };

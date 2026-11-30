@@ -2112,15 +2112,53 @@ function infoCell(p){
 }
 
 function lookupTemplate(type,kind){return msgTemplates[type+'_'+kind]||msgTemplates['ekko_'+kind]||'';}
+// What the lead actually holds, for {policy} {premiums} {year}.
+// Policy names are used exactly as you saved them ("Living" stays Living, "Foundation" stays Foundation);
+// only a leading quantity like "1x " is dropped so it reads naturally.
+function leadPolicyBits(p){
+  const seenP=new Set(),names=String(p.policies||'').split(/[\n,;]+/).map(x=>x.replace(/^\s*\d+\s*x\s*/i,'').trim()).filter(x=>{const k=x.toLowerCase();if(!x||seenP.has(k))return false;seenP.add(k);return true;});
+  const policy=names.length>1?names.slice(0,-1).join(', ')+' and '+names[names.length-1]:(names[0]||'');
+  let premiums='',year='';
+  const raw=String(p.premiumPerYear||'').trim();
+  if(raw){
+    const parts=raw.split('/'),a=parts[0].trim(),b=(parts[1]||'').trim();
+    if(parts.length===1&&/^(19|20)\d{2}$/.test(a))year=a;                 // the saved value was only a year
+    else{
+      if(/\d/.test(a))premiums=/^[\d,.]+$/.test(a)?'$'+a:a;
+      year=(b.match(/(19|20)\d{2}/)||[''])[0];
+    }
+  }
+  const y2=String(p.yearIncepted||'').match(/(19|20)\d{2}/);
+  if(y2)year=y2[0];                                                         // the Year Incepted field wins
+  return{policy,premiums,year};
+}
+// Which placeholders does this message use that this lead has no data for?
+function tplMissing(tpl,p){
+  const lp=leadPolicyBits(p),m=[];
+  if(/\{(policy|policies)\}/i.test(tpl)&&!lp.policy)m.push('policy');
+  if(/\{(premiums|premium)\}/i.test(tpl)&&!lp.premiums)m.push('premiums');
+  if(/\{year\}/i.test(tpl)&&!lp.year)m.push('year');
+  return m;
+}
+// A blank gap in a message looks like spam, so ask before sending one.
+function waMissingOk(tpl,p){
+  const m=tplMissing(tpl,p);if(!m.length)return true;
+  return confirm(`${p.preferredName||p.name||'This lead'} has no ${m.join(' / ')} saved.\n\nThe message would have a blank gap, which can look like spam.\n\nOK = send anyway\nCancel = skip this lead`);
+}
 function resolveTemplate(tpl,p,extra={}){
   const sal=getSal(p.gender);
   const name=p.preferredName||p.name||'';
+  const lp=leadPolicyBits(p);
   return tpl
     .replace(/\{salutation\}/g,sal)
     .replace(/\{name\}/g,name)
+    .replace(/\{(?:policy|policies)\}/gi,lp.policy)
+    .replace(/\{(?:premiums|premium)\}/gi,lp.premiums)
+    .replace(/\{year\}/gi,lp.year)
     .replace(/\{date\}/g,extra.date||'')
     .replace(/\{time\}/g,extra.time||'')
     .replace(/\{location\}/g,extra.location||'')
+    .replace(/[ \t]{2,}/g,' ')
     .trim();
 }
 
@@ -2202,6 +2240,7 @@ window._waQuickOpen=async(pid,type)=>{
   if((type==='precall'||type==='missed')&&getBatchType(p.batch)==='ekko'&&abLive(type).length&&abSendCore(pid,type))return;
   const tpl=lookupTemplate(getBatchType(p.batch),type);
   if(!tpl){toast('No template set — click 💬 to add one.');return;}
+  if(!waMissingOk(tpl,p))return;
   const extra={};
   if((type==='reinforce'||type==='remind'||type==='appt')&&p.appointmentDate){
     extra.date=fmtShortDate(p.appointmentDate);
@@ -2301,6 +2340,7 @@ window._templatesModal=()=>{
     <div style="font-size:11px;color:var(--dim);margin-bottom:16px;line-height:1.6">
       Placeholders: <code style="background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px">{salutation}</code> → Mr / Ms &nbsp;|&nbsp;
       <code style="background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px">{name}</code> → lead name &nbsp;|&nbsp;
+      <code style="background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px">{policy}</code> <code style="background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px">{premiums}</code> <code style="background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px">{year}</code> → their policy name, premium &amp; start year (Ekko leads) &nbsp;|&nbsp;
       <code style="background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px">{date}</code> <code style="background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px">{time}</code> <code style="background:rgba(255,255,255,.08);padding:1px 5px;border-radius:4px">{location}</code> → for Appt, Reinforce &amp; Remind<br>
       <span style="opacity:.7">Leave a type's templates blank to fall back to the EKKO templates.</span>
     </div>
@@ -4082,12 +4122,14 @@ const AB_IDEAS={
   precall:[
     {nick:'Friendly heads-up',text:'Hi {salutation} {name}, this is Zack from Income. I will be calling you in a few minutes about your enquiry. Please pick up if you can 😊'},
     {nick:'Short & quick',text:'Hi {salutation} {name}, Zack from Income here. Calling you shortly. It will only take about 5 mins.'},
-    {nick:'Asks a question',text:'Hi {salutation} {name}, Zack from Income here. Is now still a good time for a quick 5-min call about your enquiry?'}
+    {nick:'Asks a question',text:'Hi {salutation} {name}, Zack from Income here. Is now still a good time for a quick 5-min call about your enquiry?'},
+    {nick:'Mentions their policy',text:'Hi {salutation} {name}, Zack from Income here. I will be calling you shortly about your {policy} plan from {year}. Just a quick 5-min check-up 😊'}
   ],
   missed:[
     {nick:'Soft & open',text:'Hi {salutation} {name}, Zack from Income here. Sorry I missed you! When is a good time for a quick call?'},
     {nick:'Two time choices',text:'Hi {salutation} {name}, I just tried calling you about your enquiry. Would tonight 8pm or tomorrow 12pm suit you better for a 5-min chat?'},
-    {nick:'Reply "Yes"',text:'Hi {salutation} {name}, Zack from Income here. I tried calling you just now. Reply "Yes" and I will call you right back.'}
+    {nick:'Reply "Yes"',text:'Hi {salutation} {name}, Zack from Income here. I tried calling you just now. Reply "Yes" and I will call you right back.'},
+    {nick:'Mentions their policy',text:'Hi {salutation} {name}, Zack from Income here. I tried calling you about your {policy} plan ({premiums} a year, since {year}). When is a good time for a quick 5-min call?'}
   ]
 };
 
@@ -4337,12 +4379,14 @@ function abSendCore(pid,kind){
     const pv=abVariants.find(x=>x.id===prior.vid);
     const tv=(pv&&(pv.text||'').trim())?pv:abPickVariant(kind);
     if(!tv)return false;
+    if(!waMissingOk(tv.text,p))return true;
     window.open(`https://wa.me/${n}?text=${encodeURIComponent(abBuildMsg(tv.text,p))}`,'_blank');
     toast(`Already counted (${abKindInfo(kind).label} · Template ${tv.letter}). WhatsApp opened again — not counted twice.`,5000);
     return true;
   }
   const v=abPickVariant(kind);
   if(!v)return false;
+  if(!waMissingOk(v.text,p))return true;     // nothing opened, nothing counted
   const msg=abBuildMsg(v.text,p);
   // open WhatsApp straight away (must happen on the click, or the browser blocks it)
   window.open(`https://wa.me/${n}?text=${encodeURIComponent(msg)}`,'_blank');
@@ -4518,6 +4562,9 @@ function abTmplCard(v){
     <div class="ab-ph">Insert:
       <button class="ab-pill" onclick="window._abIns('${v.id}','salutation')">{salutation}</button>
       <button class="ab-pill" onclick="window._abIns('${v.id}','name')">{name}</button>
+      <button class="ab-pill" onclick="window._abIns('${v.id}','policy')" title="Their policy name, e.g. Living or Foundation">{policy}</button>
+      <button class="ab-pill" onclick="window._abIns('${v.id}','premiums')" title="Their premium amount, e.g. $1,234">{premiums}</button>
+      <button class="ab-pill" onclick="window._abIns('${v.id}','year')" title="Year the policy started, e.g. 2009">{year}</button>
       <span class="ab-meta" id="abl_${v.id}"></span>
     </div>
     <div class="ab-prev" id="abpv_${v.id}"></div>
@@ -4531,7 +4578,7 @@ window._abPrev=id=>{
   const t=document.getElementById('abt_'+id),pv=document.getElementById('abpv_'+id),l=document.getElementById('abl_'+id);
   if(!t||!pv)return;
   const txt=t.value;
-  pv.innerHTML=txt.trim()?`<span class="ab-prev-l">Preview (Mr Tan):</span> ${esc(abBuildMsg(txt,{gender:'M',name:'Tan'}))}`:'';
+  pv.innerHTML=txt.trim()?`<span class="ab-prev-l">Preview (Mr Tan · Living · $1,234 · 2009):</span> ${esc(abBuildMsg(txt,{gender:'M',name:'Tan',policies:'1x Living',premiumPerYear:'$1,234 / 2009'}))}`:'';
   if(l)l.textContent=`${txt.length} characters`;
 };
 window._abIns=(id,key)=>{

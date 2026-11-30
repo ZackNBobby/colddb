@@ -2563,10 +2563,13 @@ function _weeksInMonth(year,month){
   while(mon<=lastDay){
     const sun=new Date(mon);sun.setDate(mon.getDate()+6);
     const fmtD=d=>`${d.getDate()} ${d.toLocaleDateString('en-SG',{month:'short'})}`;
+    // Cut the first/last week at the month edge: November shows 1 Nov → 30 Nov, nothing more, nothing less.
+    const a=mon<firstDay?firstDay:mon, z=sun>lastDay?lastDay:sun;
     weeks.push({
-      start:localISO(mon),
-      end:localISO(sun),
-      label:`${fmtD(mon)} – ${fmtD(sun)}`,
+      start:localISO(a),
+      end:localISO(z),
+      label:localISO(a)===localISO(z)?fmtD(a):`${fmtD(a)} – ${fmtD(z)}`,
+      weekMon:localISO(mon),
     });
     mon=new Date(mon);mon.setDate(mon.getDate()+7);
   }
@@ -2585,13 +2588,14 @@ function renderStatsView(){
   const now=new Date();
   const earliest=_statsEarliestMonth();
   const maxBack=(now.getFullYear()-earliest.year)*12+(now.getMonth()-earliest.month);
-  if(_statsMonthOffset<-maxBack)_statsMonthOffset=-maxBack;
+  const navBack=Math.max(maxBack,12);   // always let you browse back at least a year, even before your first data
+  if(_statsMonthOffset<-navBack)_statsMonthOffset=-navBack;
   const refDate=new Date(now.getFullYear(),now.getMonth()+_statsMonthOffset,1);
   const yr=refDate.getFullYear(),mo=refDate.getMonth();
   const monthLabel=refDate.toLocaleDateString('en-SG',{month:'long',year:'numeric'});
   const currentWeekMon=(d=>{const m=new Date(d);m.setDate(m.getDate()-((m.getDay()+6)%7));return localISO(m);})(now);
   const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
-  const canGoBack=_statsMonthOffset>-maxBack,canGoFwd=_statsMonthOffset<0;
+  const canGoBack=_statsMonthOffset>-navBack,canGoFwd=_statsMonthOffset<0;
 
   const navHtml=`<div class="stats-nav">
     <button class="stats-mode-btn ${_statsMode==='week'?'active':''}" onclick="window._statsSetMode('week')">Week View</button>
@@ -2692,9 +2696,9 @@ function renderStatsView(){
 
     const cards=weeks.map(w=>{
       const s=_statsRange(w.start,w.end);
-      const isCurrent=w.start===currentWeekMon;
+      const isCurrent=currentWeekMon===w.weekMon;
       const barW=maxCalls?Math.max((s.called/maxCalls)*100,s.called>0?5:0):0;
-      const lid='w-'+w.start;
+      const lid='w-'+w.weekMon;
       return`<div class="stats-week-card${isCurrent?' current-week':''}${_statsOpenLists.has('calls-'+lid)?' open':''}">
         <div class="stats-week-card-hdr">
           <span class="stats-week-title">${w.label}</span>

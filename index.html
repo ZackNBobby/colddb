@@ -625,6 +625,100 @@
       .cl-mob-prod{display:block;}
     }
     .rider-badge{font-size:9px;background:rgba(192,132,252,.15);color:#c084fc;border:1px solid rgba(192,132,252,.25);border-radius:4px;padding:1px 5px;vertical-align:middle;}
+  
+    /* ── 🧪 Split Test (WhatsApp A/B) ── */
+    #abView::-webkit-scrollbar{width:5px;}
+    #abView::-webkit-scrollbar-thumb{background:rgba(240,165,0,.15);border-radius:3px;}
+    .v0{--vc:#f0a500}.v1{--vc:#60a5fa}.v2{--vc:#c084fc}.v3{--vc:#14b8a6}.v4{--vc:#f472b6}.v5{--vc:#4ade80}.v6{--vc:#fb923c}.v7{--vc:#94a3b8}
+    .ab-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+    .ab-head h2{font-size:20px;font-weight:800;}
+    .ab-head-sub{font-size:12px;color:var(--dim);}
+    .ab-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--border);}
+    .ab-tab{background:transparent;border:1px solid var(--border);color:var(--dim);border-radius:10px;padding:8px 15px;font-size:13px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;transition:all .15s;display:inline-flex;align-items:center;gap:7px;}
+    .ab-tab:hover{color:var(--text);background:rgba(255,255,255,.05);}
+    .ab-tab.on{color:var(--gold);background:var(--gold-glow);border-color:var(--gold-border);}
+    .ab-badge{background:var(--gold);color:#000;border-radius:10px;padding:0 7px;font-size:11px;font-weight:800;line-height:17px;}
+    .ab-kinds,.ab-metric{margin-bottom:14px;}
+    .ab-kinds{display:inline-flex;gap:4px;background:rgba(10,20,36,.8);border:1px solid var(--border);border-radius:11px;padding:3px;}
+    .ab-metric{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--dim);}
+    .ab-kind{background:transparent;border:1px solid transparent;color:var(--dim);border-radius:8px;padding:6px 13px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;}
+    .ab-kind:hover{color:var(--text);}
+    .ab-kind.on{color:#000;background:linear-gradient(135deg,var(--gold2),var(--gold));}
+    .ab-hint{font-size:12px;color:var(--dim);line-height:1.6;margin-bottom:12px;max-width:720px;}
+    .ab-warn{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:#fbbf24;border-radius:10px;padding:10px 14px;font-size:12px;margin-bottom:12px;}
+    .ab-rot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
+    .ab-rot-l{font-size:12px;color:var(--dim);}
+    .ab-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:20px;font-size:12px;font-weight:700;color:var(--vc,#fff);border:1px solid var(--vc,#fff);background:color-mix(in srgb,var(--vc,#fff) 12%,transparent);}
+    .ab-chip b{background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:0 7px;}
+    .ab-chip.sm{padding:1px 8px;font-size:11px;}
+    .ab-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;}
+    .ab-controls .filter-input{width:190px;}
+    .ab-check{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);cursor:pointer;}
+    .ab-next{margin-left:auto;font-size:13px;padding:9px 18px;}
+    .ab-bulk{font-size:12px;color:var(--dim);display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}
+    .ab-count{font-size:11px;color:var(--dim);margin:2px 2px 8px;}
+    .ab-list{display:flex;flex-direction:column;gap:6px;}
+    .ab-row{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 14px;flex-wrap:wrap;}
+    .ab-row:hover{border-color:var(--gold-border);}
+    .ab-who{flex:1;min-width:150px;}
+    .ab-name{font-weight:700;font-size:14px;}
+    .ab-sub{font-size:11px;color:var(--dim);margin-top:2px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+    .ab-sent{display:flex;gap:4px;}
+    .ab-send{background:rgba(34,197,94,.14);color:#4ade80;border:1px solid rgba(34,197,94,.35);font-size:13px;padding:8px 18px;}
+    .ab-send:hover{background:rgba(34,197,94,.26);}
+    .ab-empty{text-align:center;color:var(--dim);font-size:13px;padding:30px 10px;border:1px dashed var(--border);border-radius:12px;margin-bottom:12px;}
+    .ab-card{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--vc,var(--gold));border-radius:14px;padding:14px 16px;margin-bottom:12px;}
+    .ab-card.ab-win{box-shadow:0 0 0 1px #4ade80,0 0 28px rgba(74,222,128,.15);}
+    .ab-card-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+    .ab-grow{flex:1;min-width:120px;}
+    .ab-letter{width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-weight:800;color:#000;background:var(--vc,var(--gold));flex-shrink:0;}
+    .ab-nick{flex:1;min-width:140px;width:auto !important;}
+    .ab-meta{font-size:11px;color:var(--dim);}
+    .ab-ph{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);margin:6px 0;flex-wrap:wrap;}
+    .ab-pill{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:2px 8px;font-size:11px;cursor:pointer;font-family:monospace;}
+    .ab-pill:hover{border-color:var(--gold-border);color:var(--gold);}
+    .ab-prev{font-size:12px;color:#e2e8f0;background:rgba(0,0,0,.25);border-radius:9px;padding:9px 12px;line-height:1.55;white-space:pre-wrap;}
+    .ab-prev:empty{display:none;}
+    .ab-prev-l{display:block;font-size:10px;color:var(--dim);font-weight:700;letter-spacing:.04em;margin-bottom:3px;text-transform:uppercase;}
+    .ab-card-f{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap;}
+    .ab-addrow{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 20px;}
+    .ab-ideas{border:1px dashed var(--border);border-radius:14px;padding:14px 16px;}
+    .ab-ideas-t{font-weight:700;font-size:13px;margin-bottom:10px;}
+    .ab-idea{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 0;border-top:1px solid var(--border);font-size:12px;}
+    .ab-idea-x{color:var(--dim);margin-top:3px;line-height:1.5;}
+    .ab-outs{display:flex;gap:5px;flex-wrap:wrap;}
+    .ab-out{background:transparent;border:1px solid var(--border);color:var(--dim);border-radius:8px;padding:6px 11px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;transition:all .12s;}
+    .ab-out:hover{color:var(--text);border-color:rgba(255,255,255,.25);}
+    .ab-out.on{color:#000;font-weight:800;}
+    .ab-out.o-replied{background:#60a5fa;border-color:#60a5fa;}
+    .ab-out.o-answered{background:#c084fc;border-color:#c084fc;}
+    .ab-out.o-booked{background:#4ade80;border-color:#4ade80;}
+    .ab-out.o-none{background:#94a3b8;border-color:#94a3b8;}
+    .ab-verdict{display:flex;gap:14px;align-items:center;border-radius:14px;padding:14px 18px;margin-bottom:14px;border:1px solid var(--border);background:var(--surface);}
+    .ab-verdict.win{border-color:rgba(74,222,128,.5);background:rgba(34,197,94,.08);}
+    .ab-verdict.lean{border-color:rgba(96,165,250,.4);background:rgba(96,165,250,.07);}
+    .ab-verdict.tie{border-color:rgba(245,158,11,.35);background:rgba(245,158,11,.06);}
+    .ab-v-i{font-size:28px;}
+    .ab-v-t{font-weight:800;font-size:15px;}
+    .ab-v-x{font-size:12px;color:var(--dim);margin-top:3px;line-height:1.5;}
+    .ab-big{font-size:26px;font-weight:800;color:var(--vc,var(--gold));}
+    .ab-bar{position:relative;height:12px;background:rgba(255,255,255,.06);border-radius:7px;margin:4px 0 6px;overflow:hidden;}
+    .ab-ci{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--vc,#fff) 30%,transparent);}
+    .ab-fill{position:absolute;left:0;top:3px;bottom:3px;background:var(--vc,var(--gold));border-radius:4px;}
+    .ab-bar-l{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);gap:8px;flex-wrap:wrap;}
+    .ab-pbest{font-size:12px;font-weight:700;color:var(--vc,var(--gold));margin-top:8px;}
+    .ab-det{margin-top:8px;font-size:12px;color:var(--dim);}
+    .ab-det summary{cursor:pointer;margin-bottom:6px;}
+    .ab-crown{margin-top:10px;width:100%;}
+    .ab-tips{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px;}
+    .ab-tip{display:flex;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;}
+    .ab-tip-n{width:24px;height:24px;border-radius:50%;background:var(--gold-glow);color:var(--gold);border:1px solid var(--gold-border);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;}
+    .ab-tip-x{font-size:12px;color:var(--dim);margin-top:3px;line-height:1.55;}
+    .ab-calc{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px;}
+    .ab-calc label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--dim);}
+    .ab-calc-out{font-size:13px;line-height:1.6;}
+    @media(max-width:700px){.topbar-left{min-width:0;flex-wrap:wrap;}.nav-tabs{flex-wrap:wrap;margin-left:0;}.nav-tab{padding:5px 10px;}}
+    @media(max-width:600px){#abView{padding:14px 10px !important;}.ab-next{margin-left:0;width:100%;}.ab-send{width:100%;}.ab-controls .filter-input,.ab-controls .filter-select{width:100%;}.ab-row{padding:10px;}}
   </style>
 </head>
 <body>
@@ -666,6 +760,7 @@
         <button class="nav-tab active" id="navDash" onclick="window._goHome()">Dashboard</button>
         <button class="nav-tab" id="navSales" onclick="window._goSales()">💰 Sales</button>
         <button class="nav-tab" id="navStats" onclick="window._goStats()">📊 Consistency</button>
+        <button class="nav-tab" id="navAb" onclick="window._goAb()">🧪 Split Test</button>
       </div>
     </div>
     <div class="topbar-crumb" id="topbarCrumb"></div>
@@ -811,6 +906,10 @@
     <div style="max-width:900px;margin:0 auto;" id="statsInner"></div>
   </div>
 
+  <div id="abView" style="display:none;flex:1;overflow-y:auto;padding:24px 28px;">
+    <div style="max-width:1000px;margin:0 auto;" id="abInner"></div>
+  </div>
+
 </div><!-- /app -->
 
 <div id="toast"></div>
@@ -913,10 +1012,12 @@ async function loadAll(){
 
 async function loadTemplates(){
   try{
-    const [tmplSnap,catSnap]=await Promise.all([
+    const [tmplSnap,catSnap,abSnap]=await Promise.all([
       getDoc(doc(db,'settings','msgTemplates')),
-      getDoc(doc(db,'settings','waCategories'))
+      getDoc(doc(db,'settings','waCategories')),
+      getDoc(doc(db,'settings','abTemplates'))
     ]);
+    if(abSnap.exists())abVariants=abSnap.data().variants||[];
     if(tmplSnap.exists())msgTemplates={...msgTemplates,...tmplSnap.data()};
     if(catSnap.exists())customWaCategories=catSnap.data().categories||[];
   }catch(e){console.warn('templates load:',e);}
@@ -2254,12 +2355,13 @@ function _hideAllViews(){
   document.getElementById('prospectView').style.display='none';
   document.getElementById('salesView').style.display='none';
   document.getElementById('statsView').style.display='none';
+  document.getElementById('abView').style.display='none';
   document.getElementById('btnImport').style.display='none';
   document.getElementById('btnDedupe').style.display='none';
   document.getElementById('btnExport').style.display='none';
   document.getElementById('btnAdd').style.display='none';
   document.getElementById('btnAddClosing').style.display='none';
-  ['navDash','navSales','navStats'].forEach(id=>document.getElementById(id)?.classList.remove('active'));
+  ['navDash','navSales','navStats','navAb'].forEach(id=>document.getElementById(id)?.classList.remove('active'));
   document.getElementById('navTabs').style.display='flex';
   document.getElementById('topbarCrumb').innerHTML='';
 }
@@ -2474,6 +2576,7 @@ function showProspects(batchName=''){
   document.getElementById('dashView').style.display='none';
   document.getElementById('salesView').style.display='none';
   document.getElementById('statsView').style.display='none';
+  document.getElementById('abView').style.display='none';
   document.getElementById('prospectView').style.display='flex';
   document.getElementById('btnImport').style.display='';
   document.getElementById('btnDedupe').style.display='';
@@ -3795,6 +3898,545 @@ document.addEventListener('keydown',e=>{
   else nextIdx=curIdx>0?curIdx-1:filtered.length-1;
   window._select(filtered[nextIdx].id);
 });
+// ── Split-test maths (pure functions, no page access) ──
+function abNorm(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+// Random number from a Gamma curve (Marsaglia–Tsang). Works for k >= 1.
+function abGamma(k){
+  const d=k-1/3,c=1/Math.sqrt(9*d);
+  for(;;){
+    let x,v;
+    do{x=abNorm();v=1+c*x;}while(v<=0);
+    v=v*v*v;
+    const u=Math.random();
+    if(u<1-0.0331*x*x*x*x)return d*v;
+    if(Math.log(u)<0.5*x*x+d*(1-v+Math.log(v)))return d*v;
+  }
+}
+function abBetaSample(a,b){const x=abGamma(a),y=abGamma(b);return x/(x+y);}
+// "Chance each template is truly the best" — replays the test 20,000 times with the data so far.
+function abProbBest(arms){
+  const N=20000,wins=arms.map(()=>0);
+  for(let i=0;i<N;i++){
+    let best=-1,bi=0;
+    for(let j=0;j<arms.length;j++){
+      const x=abBetaSample(1+arms[j].s,1+arms[j].n-arms[j].s);
+      if(x>best){best=x;bi=j;}
+    }
+    wins[bi]++;
+  }
+  return wins.map(w=>w/N);
+}
+// "Likely range" for a rate (Wilson 95%). Narrower range = more trust.
+function abWilson(s,n){
+  if(!n)return[0,0];
+  const z=1.96,p=s/n,d=1+z*z/n,c=p+z*z/(2*n),m=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n));
+  return[Math.max(0,(c-m)/d),Math.min(1,(c+m)/d)];
+}
+// Sends needed PER template to tell p1 from p2 (95% sure, 80% power)
+function abNeeded(p1,p2){
+  const d=Math.abs(p1-p2);
+  if(d<0.005)return Infinity;
+  return Math.ceil(Math.pow(1.96+0.84,2)*(p1*(1-p1)+p2*(1-p2))/(d*d));
+}
+// rows: [{n,s,rate,pBest}] for templates that have at least 1 logged result
+function abVerdict(rows){
+  const arms=rows.filter(r=>r.n>0);
+  if(arms.length<2)return{tone:'wait',icon:'🌱',title:'Not enough data yet',text:'Send at least 2 templates and log what happened. Aim for 30+ results per template.'};
+  const byP=[...arms].sort((a,b)=>b.pBest-a.pBest);
+  const top=byP[0],runner=byP[1];
+  const minN=Math.min(...arms.map(r=>r.n));
+  const need=abNeeded((top.s+1)/(top.n+2),(runner.s+1)/(runner.n+2));
+  const extra=need===Infinity?null:Math.max(0,need-minN);
+  const L=top.letter;
+  const pct=top.pBest>=0.995?'99%+':Math.round(top.pBest*100)+'%';
+  if(minN<30){
+    return top.pBest>=0.95
+      ?{tone:'wait',icon:'👀',title:`Template ${L} is ahead — but it's early`,text:`Each template needs 30+ results first. The lowest has ${minN}. Early leads often flip.`}
+      :{tone:'wait',icon:'🌱',title:'Keep sending',text:`The lowest template has ${minN} results. Get every template to 30+ before trusting anything.`};
+  }
+  if(top.pBest>=0.95)return{tone:'win',icon:'🏆',title:`Template ${L} is the winner`,text:`${pct} sure it's the best. You can make it your main template.`,winner:top.vid};
+  if(top.pBest>=0.8)return{tone:'lean',icon:'📈',title:`Template ${L} is leading`,text:`${pct} sure so far. ${extra===null?'Keep going a bit more.':`About ${extra} more results per template should settle it.`}`};
+  return{tone:'tie',icon:'⚖️',title:'Too close to call',text:extra===null?'There is almost no difference. Either is fine, or test something bolder.':`No clear leader yet. About ${extra} more results per template would help.`};
+}
+
+// ═══════════════════════════════════════════════════════════
+//  🧪 SPLIT TEST — WhatsApp message A/B testing (Ekko leads)
+//  Templates live in Firestore: settings/abTemplates
+//  Every send is stored on the lead:  prospect.abSends[]
+// ═══════════════════════════════════════════════════════════
+const AB_KINDS=[
+  {key:'precall',label:'Pre-call',icon:'📢'},
+  {key:'missed',label:'Missed call',icon:'📵'}
+];
+const AB_OUTCOMES=[
+  {key:'replied',icon:'💬',label:'Replied'},
+  {key:'answered',icon:'📞',label:'Answered call'},
+  {key:'booked',icon:'📅',label:'Booked'},
+  {key:'none',icon:'😶',label:'No reply'}
+];
+const AB_LETTERS='ABCDEFGH';
+const AB_STATUSES=['New','Called','Contacted','Meeting Set','Met','Converted','Cold','Cancelled'];
+const AB_IDEAS={
+  precall:[
+    {nick:'Friendly heads-up',text:'Hi {salutation} {name}, this is Zack from Income. I will be calling you in a few minutes about your enquiry. Please pick up if you can 😊'},
+    {nick:'Short & quick',text:'Hi {salutation} {name}, Zack from Income here. Calling you shortly. It will only take about 5 mins.'},
+    {nick:'Asks a question',text:'Hi {salutation} {name}, Zack from Income here. Is now still a good time for a quick 5-min call about your enquiry?'}
+  ],
+  missed:[
+    {nick:'Soft & open',text:'Hi {salutation} {name}, Zack from Income here. Sorry I missed you! When is a good time for a quick call?'},
+    {nick:'Two time choices',text:'Hi {salutation} {name}, I just tried calling you about your enquiry. Would tonight 8pm or tomorrow 12pm suit you better for a 5-min chat?'},
+    {nick:'Reply "Yes"',text:'Hi {salutation} {name}, Zack from Income here. I tried calling you just now. Reply "Yes" and I will call you right back.'}
+  ]
+};
+
+let abVariants=[];            // [{id,kind,letter,nick,text,active,createdAt,liveSince}]
+let abTab='send',abKind='precall',abMetric='response';
+let abBatch='',abSearch='',abStatus='',abHideDone=true,abLogShow='pending';
+const abBusy=new Set();
+
+// ── small helpers ──
+const abKindInfo=k=>AB_KINDS.find(x=>x.key===k)||AB_KINDS[0];
+const abVarsOf=k=>abVariants.filter(v=>v.kind===k).sort((a,b)=>a.letter.localeCompare(b.letter));
+const abLive=k=>abVarsOf(k).filter(v=>v.active&&(v.text||'').trim());
+const abIdx=letter=>Math.max(0,AB_LETTERS.indexOf(letter));
+const abOut=s=>s.outcome||'pending';
+function abPhone(raw){
+  const n=(raw||'').replace(/\D/g,'');
+  if(n.length<8)return'';
+  if(n.length===8)return'65'+n;   // normal Singapore number
+  return n;                        // already has country code
+}
+function abEkkoLeads(){return prospects.filter(p=>getBatchType(p.batch)==='ekko'&&abPhone(p.phone));}
+function abAllSends(){
+  const out=[];
+  prospects.forEach(p=>(p.abSends||[]).forEach(s=>out.push({...s,pid:p.id,pname:p.preferredName||p.name||'—'})));
+  return out;
+}
+function abAgo(iso){
+  const m=Math.max(0,Math.round((Date.now()-new Date(iso).getTime())/60000));
+  if(m<60)return m+'m ago';
+  const h=Math.round(m/60);
+  if(h<24)return h+'h ago';
+  return Math.round(h/24)+'d ago';
+}
+function abBuildMsg(tpl,p){
+  return resolveTemplate(tpl,p).replace(/[ \t]{2,}/g,' ').replace(/ +([,.!?])/g,'$1');
+}
+async function abPersist(){
+  try{await setDoc(doc(db,'settings','abTemplates'),{variants:abVariants});}
+  catch(e){toast('Could not save templates: '+e.message);}
+}
+// Save a lead's send-log (and anything else) — updates screen first, undoes if saving fails
+async function abSave(pid,arr,extra={}){
+  const p=prospects.find(x=>x.id===pid);if(!p)return false;
+  const prev=p.abSends;
+  p.abSends=arr;
+  try{
+    await updateDoc(doc(db,'prospects',pid),{abSends:arr,...extra,updatedAt:serverTimestamp()});
+    Object.assign(p,extra);
+    return true;
+  }catch(e){p.abSends=prev;toast('Could not save: '+e.message);return false;}
+}
+function abNewVariant(kind,text='',nick=''){
+  const used=abVarsOf(kind).map(v=>v.letter);
+  const letter=[...AB_LETTERS].find(l=>!used.includes(l));
+  if(!letter){toast('Maximum 8 templates per type');return null;}
+  const now=new Date().toISOString();
+  const v={id:`${kind}_${letter}`,kind,letter,nick,text,active:true,createdAt:now,liveSince:now};
+  abVariants.push(v);
+  return v;
+}
+
+// Pick which template goes next: whoever has had the fewest sends since the current test started.
+function abPickVariant(kind){
+  const live=abLive(kind);
+  if(!live.length)return null;
+  const epoch=live.reduce((m,v)=>(v.liveSince||'')>m?(v.liveSince||''):m,'');
+  const sends=abAllSends().filter(s=>s.kind===kind&&s.sentAt>=epoch);
+  const cnt=v=>sends.filter(s=>s.vid===v.id).length;
+  const min=Math.min(...live.map(cnt));
+  const pool=live.filter(v=>cnt(v)===min);
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+
+// Scoreboard numbers for one message type
+function abStats(kind,metric){
+  const sends=abAllSends().filter(s=>s.kind===kind);
+  const good=metric==='booked'?['booked']:['replied','answered','booked'];
+  const rows=abVarsOf(kind).map(v=>{
+    const mine=sends.filter(s=>s.vid===v.id);
+    const done=mine.filter(s=>abOut(s)!=='pending');
+    const win=done.filter(s=>good.includes(s.outcome)).length;
+    return{v,vid:v.id,letter:v.letter,sent:mine.length,pending:mine.length-done.length,n:done.length,s:win,rate:done.length?win/done.length:0,ci:abWilson(win,done.length)};
+  }).filter(r=>r.sent>0||(r.v.active&&r.v.text.trim()));
+  const arms=rows.filter(r=>r.n>0);
+  if(arms.length>=2){const pb=abProbBest(arms.map(r=>({s:r.s,n:r.n})));arms.forEach((r,i)=>r.pBest=pb[i]);}
+  return rows;
+}
+
+// ── navigation ──
+function showAb(){
+  currentView='ab';
+  setViewTheme(null);
+  _hideAllViews();
+  document.getElementById('abView').style.display='block';
+  document.getElementById('navAb').classList.add('active');
+  renderAb();
+}
+window._goAb=()=>showAb();
+window._abTab=t=>{abTab=t;renderAb();};
+window._abKind=k=>{abKind=k;renderAb();};
+window._abMetric=m=>{abMetric=m;renderAb();};
+
+function abKindBar(){
+  return `<div class="ab-kinds">${AB_KINDS.map(k=>`<button class="ab-kind ${abKind===k.key?'on':''}" onclick="window._abKind('${k.key}')">${k.icon} ${k.label}</button>`).join('')}</div>`;
+}
+
+function renderAb(){
+  const el=document.getElementById('abInner');if(!el)return;
+  const pending=abAllSends().filter(s=>abOut(s)==='pending').length;
+  const tabs=[
+    ['send','🚀 Send'],['tmpl','✍️ Templates'],
+    ['log','📝 Log results'+(pending?` <span class="ab-badge">${pending}</span>`:'')],
+    ['score','🏆 Scoreboard'],['tips','💡 Tips']
+  ];
+  let body='';
+  if(abTab==='send')body=abSendHtml();
+  else if(abTab==='tmpl')body=abTmplHtml();
+  else if(abTab==='log')body=abLogHtml();
+  else if(abTab==='score')body=abScoreHtml();
+  else body=abTipsHtml();
+  el.innerHTML=`
+    <div class="ab-head"><h2>🧪 WhatsApp Split Test</h2><span class="ab-head-sub">Ekko leads · find the message that gets the most replies</span></div>
+    <div class="ab-tabs">${tabs.map(([k,l])=>`<button class="ab-tab ${abTab===k?'on':''}" onclick="window._abTab('${k}')">${l}</button>`).join('')}</div>
+    ${body}`;
+  if(abTab==='send')abRenderList();
+  if(abTab==='tmpl')abVarsOf(abKind).forEach(v=>window._abPrev(v.id));
+  if(abTab==='tips')window._abCalc();
+}
+
+// ═══ TAB 1 — SEND ═══
+function abSendHtml(){
+  const live=abLive(abKind),ki=abKindInfo(abKind);
+  const sends=abAllSends().filter(s=>s.kind===abKind);
+  let info;
+  if(!live.length){
+    info=`<div class="ab-warn">No templates are switched on for <b>${ki.label}</b> yet.
+      <button class="btn btn-primary" style="margin-left:8px" onclick="window._abTab('tmpl')">Add templates</button></div>`;
+  }else{
+    info=`<div class="ab-rot"><span class="ab-rot-l">Taking turns:</span>${live.map(v=>`<span class="ab-chip v${abIdx(v.letter)}">${v.letter}${v.nick?' · '+esc(v.nick):''} <b>${sends.filter(s=>s.vid===v.id).length}</b></span>`).join('')}</div>
+      ${live.length<2?`<div class="ab-warn">Only 1 template is on. Add a 2nd one to start split testing.</div>`:''}`;
+  }
+  const batches=[...new Set(abEkkoLeads().map(p=>p.batch).filter(Boolean))].sort();
+  return `
+    ${abKindBar()}
+    ${info}
+    <div class="ab-controls">
+      <select class="filter-select" onchange="window._abFilter('batch',this.value)">
+        <option value="">All Ekko batches</option>
+        ${batches.map(b=>`<option value="${esc(b)}" ${abBatch===b?'selected':''}>${esc(b)}</option>`).join('')}
+      </select>
+      <select class="filter-select" onchange="window._abFilter('status',this.value)">
+        <option value="">All statuses</option>
+        ${AB_STATUSES.map(s=>`<option ${abStatus===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+      <input class="filter-input" placeholder="🔍 Search name or phone" value="${esc(abSearch)}" oninput="window._abFilter('search',this.value)"/>
+      <label class="ab-check"><input type="checkbox" ${abHideDone?'checked':''} onchange="window._abFilter('hide',this.checked)"> Hide leads I already messaged</label>
+      <button class="btn btn-primary ab-next" onclick="window._abNext()">▶ Next lead</button>
+    </div>
+    <div class="ab-count" id="abListCount"></div>
+    <div class="ab-list" id="abSendList"></div>`;
+}
+window._abFilter=(k,v)=>{
+  if(k==='batch')abBatch=v;else if(k==='status')abStatus=v;
+  else if(k==='search')abSearch=v;else if(k==='hide')abHideDone=!!v;
+  abRenderList();
+};
+function abLeadRows(){
+  const q=abSearch.trim().toLowerCase();
+  let leads=abEkkoLeads().filter(p=>(!abBatch||p.batch===abBatch)&&(!abStatus||(p.status||'New')===abStatus));
+  if(q)leads=leads.filter(p=>`${p.name||''} ${p.preferredName||''} ${p.phone||''}`.toLowerCase().includes(q));
+  const total=leads.length;
+  if(abHideDone)leads=leads.filter(p=>!(p.abSends||[]).some(s=>s.kind===abKind));
+  return{leads,total};
+}
+function abRenderList(){
+  const box=document.getElementById('abSendList');if(!box)return;
+  const {leads,total}=abLeadRows();
+  const SHOW=120;
+  document.getElementById('abListCount').textContent=
+    `${leads.length} lead${leads.length===1?'':'s'} ready${abHideDone&&total!==leads.length?` (${total-leads.length} already messaged hidden)`:''}${leads.length>SHOW?` · showing first ${SHOW}`:''}`;
+  if(!leads.length){box.innerHTML=`<div class="ab-empty">Nobody here. Try another batch, or untick "Hide leads I already messaged".</div>`;return;}
+  box.innerHTML=leads.slice(0,SHOW).map(p=>{
+    const mine=(p.abSends||[]).filter(s=>s.kind===abKind);
+    const badges=mine.map(s=>{
+      const v=abVariants.find(x=>x.id===s.vid);const L=v?v.letter:'?';
+      const o=AB_OUTCOMES.find(x=>x.key===s.outcome);
+      return `<span class="ab-chip sm v${abIdx(L)}" title="Sent ${abAgo(s.sentAt)}">${L}${o?' '+o.icon:''}</span>`;
+    }).join('');
+    return `<div class="ab-row">
+      <div class="ab-who">
+        <div class="ab-name">${esc(p.preferredName||p.name||'—')}</div>
+        <div class="ab-sub">${esc(p.phone||'')} · <span class="batch-tag">${esc(p.batch||'')}</span> · ${esc(p.status||'New')}</div>
+      </div>
+      <div class="ab-sent">${badges}</div>
+      <button class="btn ab-send" onclick="window._abSend('${p.id}')">💬 Send</button>
+    </div>`;
+  }).join('');
+}
+window._abNext=()=>{
+  const {leads}=abLeadRows();
+  if(!leads.length){toast('No leads left in this list');return;}
+  window._abSend(leads[0].id);
+};
+window._abSend=pid=>{
+  if(abBusy.has(pid))return;
+  const p=prospects.find(x=>x.id===pid);if(!p)return;
+  const n=abPhone(p.phone);
+  if(!n){toast('No valid phone number for this lead');return;}
+  const v=abPickVariant(abKind);
+  if(!v){toast('Add a template first (✍️ Templates tab)');return;}
+  const msg=abBuildMsg(v.text,p);
+  // open WhatsApp straight away (must happen on the click, or the browser blocks it)
+  window.open(`https://wa.me/${n}?text=${encodeURIComponent(msg)}`,'_blank');
+  abBusy.add(pid);
+  const entry={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:abKind,vid:v.id,sentAt:new Date().toISOString(),outcome:'pending'};
+  const extra={lastCalledDate:today()};
+  if(abKind==='missed'&&(!p.status||p.status==='New'))extra.status='Called';
+  abSave(pid,[...(p.abSends||[]),entry],extra).then(ok=>{
+    abBusy.delete(pid);
+    if(ok){toast(`Template ${v.letter} opened ✓ — press Send in WhatsApp`);}
+    if(currentView==='ab'&&abTab==='send')abRenderList();
+    if(currentView==='ab')renderAbTabsOnly();
+  });
+};
+function renderAbTabsOnly(){ // keep the "to log" counter fresh without redrawing the list
+  const pending=abAllSends().filter(s=>abOut(s)==='pending').length;
+  const t=document.querySelectorAll('.ab-tab')[2];
+  if(t)t.innerHTML='📝 Log results'+(pending?` <span class="ab-badge">${pending}</span>`:'');
+}
+
+// ═══ TAB 2 — TEMPLATES ═══
+function abTmplHtml(){
+  const vars=abVarsOf(abKind),ki=abKindInfo(abKind);
+  const cur=(msgTemplates['ekko_'+abKind]||'').trim();
+  const ideas=AB_IDEAS[abKind];
+  return `
+    ${abKindBar()}
+    <p class="ab-hint">Write 2–3 different versions of your <b>${ki.label}</b> message. The app hands them out in turns, so each gets a fair share of leads.</p>
+    ${vars.length?vars.map(abTmplCard).join(''):`<div class="ab-empty">No ${ki.label} templates yet.</div>`}
+    <div class="ab-addrow">
+      <button class="btn btn-primary" onclick="window._abAddVar()">+ Add template</button>
+      ${cur&&!vars.some(v=>v.text.trim()===cur)?`<button class="btn btn-secondary" onclick="window._abImport()">Use my current ${ki.label} template as a version</button>`:''}
+    </div>
+    <div class="ab-ideas">
+      <div class="ab-ideas-t">✨ Starter ideas (tap to add, then edit)</div>
+      ${ideas.map((d,i)=>`<div class="ab-idea"><div><b>${esc(d.nick)}</b><div class="ab-idea-x">${esc(d.text)}</div></div><button class="btn btn-ghost" onclick="window._abAddIdea(${i})">+ Add</button></div>`).join('')}
+    </div>`;
+}
+function abTmplCard(v){
+  const used=abAllSends().filter(s=>s.vid===v.id).length;
+  return `<div class="ab-card v${abIdx(v.letter)}" id="abc_${v.id}">
+    <div class="ab-card-h">
+      <span class="ab-letter">${v.letter}</span>
+      <input class="filter-input ab-nick" id="abn_${v.id}" value="${esc(v.nick)}" placeholder="Nickname (e.g. Short & casual)"/>
+      <label class="ab-check"><input type="checkbox" id="aba_${v.id}" ${v.active?'checked':''}> In rotation</label>
+      <span class="ab-meta">${used} sent</span>
+    </div>
+    <textarea class="tmpl-textarea" id="abt_${v.id}" placeholder="Hi {salutation} {name}, ..." oninput="window._abPrev('${v.id}')">${esc(v.text)}</textarea>
+    <div class="ab-ph">Insert:
+      <button class="ab-pill" onclick="window._abIns('${v.id}','salutation')">{salutation}</button>
+      <button class="ab-pill" onclick="window._abIns('${v.id}','name')">{name}</button>
+      <span class="ab-meta" id="abl_${v.id}"></span>
+    </div>
+    <div class="ab-prev" id="abpv_${v.id}"></div>
+    <div class="ab-card-f">
+      <button class="btn btn-primary" onclick="window._abSaveVar('${v.id}')">Save</button>
+      ${used===0?`<button class="btn btn-danger" onclick="window._abDelVar('${v.id}')">Delete</button>`:`<span class="ab-meta">Has results, so it can't be deleted. Untick "In rotation" to pause it.</span>`}
+    </div>
+  </div>`;
+}
+window._abPrev=id=>{
+  const t=document.getElementById('abt_'+id),pv=document.getElementById('abpv_'+id),l=document.getElementById('abl_'+id);
+  if(!t||!pv)return;
+  const txt=t.value;
+  pv.innerHTML=txt.trim()?`<span class="ab-prev-l">Preview (Mr Tan):</span> ${esc(abBuildMsg(txt,{gender:'M',name:'Tan'}))}`:'';
+  if(l)l.textContent=`${txt.length} characters`;
+};
+window._abIns=(id,key)=>{
+  const t=document.getElementById('abt_'+id);if(!t)return;
+  const s=t.selectionStart??t.value.length,e=t.selectionEnd??s,tag='{'+key+'}';
+  t.value=t.value.slice(0,s)+tag+t.value.slice(e);
+  t.focus();t.selectionStart=t.selectionEnd=s+tag.length;
+  window._abPrev(id);
+};
+window._abAddVar=async()=>{
+  const v=abNewVariant(abKind);if(!v)return;
+  await abPersist();renderAb();
+  setTimeout(()=>document.getElementById('abt_'+v.id)?.focus(),50);
+};
+window._abAddIdea=async i=>{
+  const d=AB_IDEAS[abKind][i];if(!d)return;
+  const v=abNewVariant(abKind,d.text,d.nick);if(!v)return;
+  await abPersist();toast(`Added as Template ${v.letter} ✓`);renderAb();
+};
+window._abImport=async()=>{
+  const cur=(msgTemplates['ekko_'+abKind]||'').trim();if(!cur)return;
+  const v=abNewVariant(abKind,cur,'My current');if(!v)return;
+  await abPersist();toast(`Added as Template ${v.letter} ✓`);renderAb();
+};
+window._abDelVar=async id=>{
+  if(abAllSends().some(s=>s.vid===id)){toast('This template already has sends');return;}
+  if(!confirm('Delete this template?'))return;
+  abVariants=abVariants.filter(v=>v.id!==id);
+  await abPersist();renderAb();
+};
+window._abSaveVar=async id=>{
+  const v=abVariants.find(x=>x.id===id);if(!v)return;
+  const text=document.getElementById('abt_'+id).value.trim();
+  const nick=document.getElementById('abn_'+id).value.trim();
+  const active=document.getElementById('aba_'+id).checked;
+  const used=abAllSends().filter(s=>s.vid===id).length;
+  const now=new Date().toISOString();
+  // Changing the words after sending would mix old + new results. Save as a fresh template instead.
+  if(used>0&&text!==(v.text||'').trim()){
+    if(!confirm(`Template ${v.letter} already has ${used} send${used>1?'s':''}.\n\nChanging the words would mix old and new results.\n\nOK = save your new words as a NEW template (and pause ${v.letter}).\nCancel = change nothing.`))return;
+    const nv=abNewVariant(v.kind,text,nick);if(!nv)return;
+    v.active=false;
+    await abPersist();toast(`Saved as Template ${nv.letter} — ${v.letter} is paused`);renderAb();return;
+  }
+  const wasLive=v.active&&(v.text||'').trim();
+  v.text=text;v.nick=nick;v.active=active;
+  if(!wasLive&&active&&text)v.liveSince=now;   // restart fair turn-taking
+  await abPersist();toast('Saved ✓');renderAb();
+};
+
+// ═══ TAB 3 — LOG RESULTS ═══
+function abLogHtml(){
+  const all=abAllSends().filter(s=>s.kind===abKind).sort((a,b)=>b.sentAt.localeCompare(a.sentAt));
+  const pend=all.filter(s=>abOut(s)==='pending');
+  const list=(abLogShow==='pending'?pend:all).slice(0,150);
+  const rows=list.map(s=>{
+    const v=abVariants.find(x=>x.id===s.vid);const L=v?v.letter:'?';const cur=abOut(s);
+    return `<div class="ab-row">
+      <div class="ab-who"><div class="ab-name">${esc(s.pname)}</div>
+        <div class="ab-sub"><span class="ab-chip sm v${abIdx(L)}">${L}</span> ${abAgo(s.sentAt)}</div></div>
+      <div class="ab-outs">${AB_OUTCOMES.map(o=>`<button class="ab-out ${cur===o.key?'on o-'+o.key:''}" onclick="window._abSetOutcome('${s.pid}','${s.id}','${o.key}')">${o.icon} ${o.label}</button>`).join('')}</div>
+    </div>`;
+  }).join('');
+  return `
+    ${abKindBar()}
+    <p class="ab-hint">Tap what happened after each message. Tap again to undo. <b>${pend.length}</b> waiting.</p>
+    <div class="ab-controls">
+      <select class="filter-select" onchange="window._abLogShow(this.value)">
+        <option value="pending" ${abLogShow==='pending'?'selected':''}>Show: waiting for result</option>
+        <option value="all" ${abLogShow==='all'?'selected':''}>Show: everything</option>
+      </select>
+      <span class="ab-bulk">Mark waiting messages older than
+        <input class="filter-input" id="abOldDays" type="number" min="1" value="2" style="width:56px"/> days as
+        <button class="btn btn-secondary" onclick="window._abBulkNone()">😶 No reply</button></span>
+    </div>
+    <div class="ab-list">${rows||`<div class="ab-empty">${abLogShow==='pending'?'Nothing waiting. 🎉':'No messages sent yet.'}</div>`}</div>`;
+}
+window._abLogShow=v=>{abLogShow=v;renderAb();};
+window._abSetOutcome=async(pid,sid,out)=>{
+  const p=prospects.find(x=>x.id===pid);if(!p)return;
+  const arr=(p.abSends||[]).map(s=>s.id===sid?{...s,outcome:abOut(s)===out?'pending':out,loggedAt:new Date().toISOString()}:s);
+  const y=document.getElementById('abView').scrollTop;
+  const ok=abSave(pid,arr);
+  renderAb();document.getElementById('abView').scrollTop=y;
+  await ok;
+};
+window._abBulkNone=async()=>{
+  const days=Math.max(1,+document.getElementById('abOldDays').value||2);
+  const cutoff=new Date(Date.now()-days*864e5).toISOString();
+  const old=s=>s.kind===abKind&&abOut(s)==='pending'&&s.sentAt<cutoff;
+  const targets=prospects.filter(p=>(p.abSends||[]).some(old));
+  const n=targets.reduce((a,p)=>a+p.abSends.filter(old).length,0);
+  if(!n){toast(`Nothing older than ${days} day${days>1?'s':''} is waiting`);return;}
+  if(!confirm(`Mark ${n} message${n>1?'s':''} as "No reply"?`))return;
+  await Promise.all(targets.map(p=>abSave(p.id,p.abSends.map(s=>old(s)?{...s,outcome:'none',loggedAt:new Date().toISOString()}:s))));
+  toast(`${n} marked as No reply ✓`);renderAb();
+};
+
+// ═══ TAB 4 — SCOREBOARD ═══
+function abScoreHtml(){
+  const rows=abStats(abKind,abMetric);
+  const ki=abKindInfo(abKind);
+  const verdict=abVerdict(rows);
+  const sorted=[...rows].sort((a,b)=>(b.pBest??-1)-(a.pBest??-1)||b.rate-a.rate);
+  const scale=Math.min(1,Math.max(0.2,Math.ceil(Math.max(0,...rows.map(r=>r.ci[1]))*10)/10));
+  const winnerId=verdict.winner;
+  const cards=sorted.map((r,i)=>{
+    const v=r.v;
+    const pct=x=>Math.round(x*100);
+    return `<div class="ab-card v${abIdx(v.letter)} ${winnerId===v.id?'ab-win':''}">
+      <div class="ab-card-h">
+        <span class="ab-letter">${v.letter}</span>
+        <div class="ab-grow"><b>${esc(v.nick||'Template '+v.letter)}</b>
+          <div class="ab-meta">${r.sent} sent · ${r.n} with results${r.pending?` · ${r.pending} waiting`:''}${v.active?'':' · paused'}</div></div>
+        <div class="ab-big">${r.n?pct(r.rate)+'%':'—'}</div>
+      </div>
+      ${r.n?`<div class="ab-bar"><div class="ab-ci" style="left:${r.ci[0]/scale*100}%;width:${(r.ci[1]-r.ci[0])/scale*100}%"></div><div class="ab-fill" style="width:${r.rate/scale*100}%"></div></div>
+      <div class="ab-bar-l"><span>${r.s} of ${r.n} ${abMetric==='booked'?'booked':'responded'}</span><span>Likely range: ${pct(r.ci[0])}% – ${pct(r.ci[1])}%</span></div>`:`<div class="ab-meta">No results logged yet.</div>`}
+      ${r.pBest!==undefined?`<div class="ab-pbest">${r.pBest>=0.995?'99%+':pct(r.pBest)+'%'} chance this is the best one</div>`:''}
+      <details class="ab-det"><summary>See message</summary><div class="ab-prev">${esc(v.text)}</div></details>
+      ${r.n>0?`<button class="btn btn-ghost ab-crown" onclick="window._abCrown('${v.id}')">👑 Make this my main ${ki.label} template</button>`:''}
+    </div>`;
+  }).join('');
+  return `
+    ${abKindBar()}
+    <div class="ab-metric">Count it as a win when they:
+      <button class="ab-kind ${abMetric==='response'?'on':''}" onclick="window._abMetric('response')">Respond (reply / answer / book)</button>
+      <button class="ab-kind ${abMetric==='booked'?'on':''}" onclick="window._abMetric('booked')">Book a meeting</button>
+    </div>
+    <div class="ab-verdict ${verdict.tone}"><div class="ab-v-i">${verdict.icon}</div><div><div class="ab-v-t">${verdict.title}</div><div class="ab-v-x">${verdict.text}</div></div></div>
+    ${cards||`<div class="ab-empty">No templates yet. Add some in ✍️ Templates.</div>`}
+    <p class="ab-hint">Messages still "waiting" are not counted, so they don't unfairly drag a template down. The faded band is the likely range of the true rate.</p>`;
+}
+window._abCrown=async id=>{
+  const v=abVariants.find(x=>x.id===id);if(!v)return;
+  const ki=abKindInfo(v.kind);
+  if(!confirm(`Make Template ${v.letter} your main ${ki.label} message?\n\nYour normal ${ki.icon} button will use it, and the other ${ki.label} tests will be paused.`))return;
+  msgTemplates['ekko_'+v.kind]=v.text;
+  try{await setDoc(doc(db,'settings','msgTemplates'),msgTemplates);}catch(e){toast('Could not save: '+e.message);return;}
+  abVarsOf(v.kind).forEach(x=>{x.active=x.id===v.id;});
+  await abPersist();
+  toast(`Template ${v.letter} is now your main ${ki.label} message 👑`);renderAb();
+};
+
+// ═══ TAB 5 — TIPS ═══
+function abTipsHtml(){
+  const tips=[
+    ['Change one thing at a time','Test the opening line, or the length, or the question. Not all three at once, or you won\'t know what worked.'],
+    ['Use 2–3 templates, not more','Every extra template slows down how fast you get an answer.'],
+    ['Wait for 30+ results each','Below that, a "winner" is often luck. 100 each is strong proof.'],
+    ['Log results daily','Spend 1 minute in 📝 Log results. Use the bulk button to mark old ones as "No reply".'],
+    ['Don\'t edit words mid-test','If you do, the app saves a new template so old results stay clean.'],
+    ['Keep everything else the same','Same time of day, same batch type. The app takes turns, so each template gets similar leads.'],
+    ['Test bigger ideas first','"Question vs statement" or "two time choices vs open question" move results more than emoji or small wording.'],
+    ['After you crown a winner','Start a new test: winner vs one new challenger. Keep improving.']
+  ];
+  return `
+    <div class="ab-tips">${tips.map(([t,x],i)=>`<div class="ab-tip"><div class="ab-tip-n">${i+1}</div><div><b>${t}</b><div class="ab-tip-x">${x}</div></div></div>`).join('')}</div>
+    <div class="ab-card" style="margin-top:18px">
+      <div class="ab-card-h"><b>🧮 How many messages do I need?</b></div>
+      <div class="ab-calc">
+        <label>Rate you get now (%)<input class="filter-input" id="abCalcA" type="number" min="1" max="95" value="20" oninput="window._abCalc()"/></label>
+        <label>Smallest improvement worth finding (points)<input class="filter-input" id="abCalcB" type="number" min="1" max="60" value="10" oninput="window._abCalc()"/></label>
+      </div>
+      <div class="ab-calc-out" id="abCalcOut"></div>
+    </div>`;
+}
+window._abCalc=()=>{
+  const a=document.getElementById('abCalcA'),b=document.getElementById('abCalcB'),o=document.getElementById('abCalcOut');
+  if(!a||!b||!o)return;
+  const p1=Math.min(0.95,Math.max(0.01,(+a.value||20)/100));
+  const p2=Math.min(0.99,p1+Math.max(0.01,(+b.value||10)/100));
+  const n=abNeeded(p1,p2);
+  o.innerHTML=`To spot ${Math.round(p1*100)}% vs ${Math.round(p2*100)}%, you need about <b>${n} results per template</b> (${n*2} for two templates).<div class="ab-meta">Bigger gaps need fewer messages. Small gaps need lots.</div>`;
+};
+
 </script>
 </body>
 </html>

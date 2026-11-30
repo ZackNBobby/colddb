@@ -2099,7 +2099,7 @@ window._confirmAppt=async(pid,type)=>{
   // Save to Firestore + update status
   await updateProspect(pid,{
     appointmentDate:apptDate,appointmentTime:apptTime,appointmentLocation:location,
-    status:'Meeting Set',meetingSet:true,lastCalledDate:today()
+    status:'Meeting Set',meetingSet:true,lastCalledDate:(prospects.find(x=>x.id===pid)?.lastCalledDate)||today()
   },true);
   // Patch table row
   const row=document.querySelector(`tr[data-id="${pid}"]`);
@@ -2292,7 +2292,7 @@ window._waQuickOpen=async(pid,type)=>{
   const n=(p.phone||'').replace(/\D/g,'');
   window.open(`https://wa.me/65${n}?text=${encodeURIComponent(msg)}`,'_blank');
   // Auto-update status (missed only — appt handled by _apptModal)
-  const upd={lastCalledDate:today()};
+  const upd={lastCalledDate:p.lastCalledDate||today()};   // first call date is locked in — a repeat call is not a new call
   if(type==='missed'&&(!p.status||p.status==='New'))upd.status='Called';
   await updateProspect(pid,upd,true);
   const row=document.querySelector(`tr[data-id="${pid}"]`);
@@ -3427,6 +3427,8 @@ window._flag=async(id,field,val)=>{
   const before={...prospects[idx]};
   const upd={[field]:val};
   // Stamp date fields the first time key stages are reached (used by Stats view)
+  // Ticking a stage on a lead with no call date yet counts as called today (an existing call date is never moved)
+  if(val&&PIPELINE.includes(field)&&!before.lastCalledDate)upd.lastCalledDate=today();
   if(field==='contacted'&&val&&!before.contacted)upd.contactedDate=today();
   if(field==='met'&&val&&!before.met)upd.metDate=today();
   if(field==='purchased'&&val&&!before.purchased)upd.purchasedDate=today();
@@ -3528,7 +3530,7 @@ window._addCall=async id=>{
   const p=prospects.find(x=>x.id===id);if(!p)return;
   const c=(p.calledCount||0)+1;
   const td=today();
-  await updateProspect(id,{calledCount:c,lastCalledDate:td,status:p.status==='New'?'Called':p.status},true);
+  await updateProspect(id,{calledCount:c,lastCalledDate:p.lastCalledDate||td,status:p.status==='New'?'Called':p.status},true);
   const row=document.querySelector(`tr[data-id="${id}"]`);
   if(row){
     row.querySelector('.call-count').textContent=`${c}x`;
@@ -4520,7 +4522,7 @@ function abSendCore(pid,kind){
     if(abLeft[kind]===0)setTimeout(()=>{toast(`✅ That's your batch of Template ${v.letter}! Pick the next template.`,6000);},700);
   }
   const entry={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind,vid:v.id,sentAt:new Date().toISOString(),outcome:'pending'};
-  const extra={lastCalledDate:today()};
+  const extra={lastCalledDate:p.lastCalledDate||today()};
   if(kind==='missed'&&(!p.status||p.status==='New'))extra.status='Called';
   abSave(pid,[...(p.abSends||[]),entry],extra).then(ok=>{
     abBusy.delete(pid);

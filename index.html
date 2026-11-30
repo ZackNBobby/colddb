@@ -658,6 +658,16 @@
     .ab-quota{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);margin:2px 0 10px;flex-wrap:wrap;}
     .ab-left{color:var(--gold);}
     #abPickBar .ab-prev{margin-bottom:12px;}
+    #abBatchBar{display:none;}
+    .ab-bb{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 16px;background:rgba(240,165,0,.06);border-bottom:1px solid var(--gold-border);}
+    .ab-bb-t{font-size:12px;font-weight:800;color:var(--gold);}
+    .ab-bb-item{display:flex;align-items:center;gap:7px;}
+    .ab-bb-k{font-size:12px;font-weight:700;}
+    .ab-rowlog{margin-top:4px;}
+    .ab-rowlog-in{display:flex;gap:3px;flex-wrap:wrap;cursor:pointer;}
+    .ab-ed-row{background:var(--surface);border:1px solid var(--border);border-radius:11px;padding:10px 12px;margin-bottom:8px;}
+    .ab-ed-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
+    .ab-ed-add{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);}
     .ab-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;}
     .ab-controls .filter-input{width:190px;}
     .ab-check{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);cursor:pointer;}
@@ -810,6 +820,8 @@
 
   <!-- PROSPECTS VIEW -->
   <div id="prospectView">
+
+    <div id="abBatchBar"></div>
 
     <div class="filterbar">
       <input class="filter-input" id="fSearch" type="text" placeholder="🔍 Search name, phone, NRIC…"/>
@@ -2152,6 +2164,8 @@ window._saveFU=async(pid,newDate,newTime='')=>{
 window._waQuickOpen=async(pid,type)=>{
   const p=prospects.find(x=>x.id===pid);
   if(!p||!p.phone){toast('No phone number for this lead');return;}
+  // Ekko Pre-call / Missed: use the split-test template you picked (and log it)
+  if((type==='precall'||type==='missed')&&getBatchType(p.batch)==='ekko'&&abLive(type).length&&abSendCore(pid,type))return;
   const tpl=lookupTemplate(getBatchType(p.batch),type);
   if(!tpl){toast('No template set — click 💬 to add one.');return;}
   const extra={};
@@ -2578,6 +2592,7 @@ function showProspects(batchName=''){
   selectedId=null;
   const _bt=batchName?getBatchType(batchName):null;
   setViewTheme(_bt);
+  setTimeout(abRenderBatchBar,0);
   const thCol=document.getElementById('thBatchCol');
   if(thCol)thCol.textContent=_bt==='axs'?'Fin. Priorities':_bt==='ekko'?'Premium/Yr':'Batch';
   document.getElementById('dashView').style.display='none';
@@ -3117,6 +3132,7 @@ function renderList(){
           ${customWaCategories.map(c=>`<span class="wa-quick custom" onclick="event.stopPropagation();window._waQuickOpen('${p.id}','${c.key}')" title="${esc(c.label)}">${esc(c.label)}</span>`).join('')}
           <span class="wa-quick appt" onclick="event.stopPropagation();window._apptModal('${p.id}')" title="Set appointment">📅 Appt</span>
         </div>`:''}
+        ${p.phone&&getBatchType(p.batch)==='ekko'?`<div class="ab-rowlog" id="abrl_${p.id}" onclick="event.stopPropagation()">${abRowChips(p)}</div>`:''}
       </td>
       <td style="color:var(--muted)">${calcAge(p.dob||p.birthYear)}</td>
       <td title="${esc(p.batch||'')}">${infoCell(p)}</td>
@@ -3368,6 +3384,7 @@ function renderDetailContent(p){
     <div class="d-meta">
       <span class="d-meta-chip">${esc(p.batch||'—')}</span>
       <span class="d-meta-chip" style="color:${templateColor(p.leadType||'ekko')}">${typeLabel(p.leadType||'ekko')}</span>
+      ${(p.leadType||'ekko')==='ekko'?`<span class="d-meta-chip" style="cursor:pointer;color:var(--gold)" onclick="window._abEditLead('${p.id}')" title="See or fix the split-test messages sent to this lead">🧪 Messages (${(p.abSends||[]).length})</span>`:''}
       <span class="d-meta-chip">Age ${calcAge(p.dob||p.birthYear)}</span>
     </div>
     <div class="d-section">
@@ -4025,7 +4042,13 @@ function abPhone(raw){
 function abEkkoLeads(){return prospects.filter(p=>getBatchType(p.batch)==='ekko'&&abPhone(p.phone));}
 function abAllSends(){
   const out=[];
-  prospects.forEach(p=>(p.abSends||[]).forEach(s=>out.push({...s,pid:p.id,pname:p.preferredName||p.name||'—'})));
+  prospects.forEach(p=>{
+    const seen=new Set();   // one count per lead per message type — extra clicks never add to the numbers
+    [...(p.abSends||[])].sort((a,b)=>a.sentAt.localeCompare(b.sentAt)).forEach(s=>{
+      if(seen.has(s.kind))return;seen.add(s.kind);
+      out.push({...s,pid:p.id,pname:p.preferredName||p.name||'—'});
+    });
+  });
   return out;
 }
 function abAgo(iso){
@@ -4223,37 +4246,168 @@ window._abNext=()=>{
   if(!leads.length){toast('No leads left in this list');return;}
   window._abSend(leads[0].id);
 };
-window._abSend=pid=>{
-  if(abBusy.has(pid))return;
-  const p=prospects.find(x=>x.id===pid);if(!p)return;
+// Shared by the Split Test tab AND the Pre-call / Missed buttons inside a batch.
+// Returns true if it handled the send (so the caller must not send anything else).
+function abSendCore(pid,kind){
+  if(abBusy.has(pid))return true;
+  const p=prospects.find(x=>x.id===pid);if(!p)return true;
   const n=abPhone(p.phone);
-  if(!n){toast('No valid phone number for this lead');return;}
-  const v=abPickVariant(abKind);
-  if(!v){toast('Add a template first (✍️ Templates tab)');return;}
+  if(!n){toast('No valid phone number for this lead');return true;}
+  // Already counted for this lead + message type? Re-open WhatsApp with the SAME template, but don't count again.
+  const prior=(p.abSends||[]).find(s=>s.kind===kind);
+  if(prior){
+    const pv=abVariants.find(x=>x.id===prior.vid);
+    const tv=(pv&&(pv.text||'').trim())?pv:abPickVariant(kind);
+    if(!tv)return false;
+    window.open(`https://wa.me/${n}?text=${encodeURIComponent(abBuildMsg(tv.text,p))}`,'_blank');
+    toast(`Already counted (${abKindInfo(kind).label} · Template ${tv.letter}). WhatsApp opened again — not counted twice.`,5000);
+    return true;
+  }
+  const v=abPickVariant(kind);
+  if(!v)return false;
   const msg=abBuildMsg(v.text,p);
   // open WhatsApp straight away (must happen on the click, or the browser blocks it)
   window.open(`https://wa.me/${n}?text=${encodeURIComponent(msg)}`,'_blank');
   abBusy.add(pid);
-  if(abLeft[abKind]>0&&abCurrentPick(abKind)!=='auto'){
-    abLeft[abKind]--;
-    if(abLeft[abKind]===0)setTimeout(()=>{toast(`✅ That's your batch of Template ${v.letter}! Pick the next template.`,6000);},700);
-    abUpdatePickBar();
+  if(abLeft[kind]>0&&abCurrentPick(kind)!=='auto'){
+    abLeft[kind]--;
+    if(abLeft[kind]===0)setTimeout(()=>{toast(`✅ That's your batch of Template ${v.letter}! Pick the next template.`,6000);},700);
   }
-  const entry={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:abKind,vid:v.id,sentAt:new Date().toISOString(),outcome:'pending'};
+  const entry={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind,vid:v.id,sentAt:new Date().toISOString(),outcome:'pending'};
   const extra={lastCalledDate:today()};
-  if(abKind==='missed'&&(!p.status||p.status==='New'))extra.status='Called';
+  if(kind==='missed'&&(!p.status||p.status==='New'))extra.status='Called';
   abSave(pid,[...(p.abSends||[]),entry],extra).then(ok=>{
     abBusy.delete(pid);
-    if(ok){toast(`Template ${v.letter} opened ✓ — press Send in WhatsApp`);}
-    if(currentView==='ab'&&abTab==='send'){abRenderList();abUpdatePickBar();}
-    if(currentView==='ab')renderAbTabsOnly();
+    if(ok)toast(`${abKindInfo(kind).label} · Template ${v.letter} opened ✓ — press Send in WhatsApp`);
+    abAfterChange(pid);
   });
+  return true;
+}
+// Refresh whatever is on screen after a send / edit
+function abAfterChange(pid){
+  if(currentView==='ab'){
+    if(abTab==='send'){abRenderList();abUpdatePickBar();}
+    else if(abTab==='log'||abTab==='score')renderAb();
+    renderAbTabsOnly();
+  }
+  if(currentView==='prospects'){
+    const p=prospects.find(x=>x.id===pid);
+    const box=document.getElementById('abrl_'+pid);
+    if(p&&box)box.innerHTML=abRowChips(p);
+    const row=document.querySelector(`tr[data-id="${pid}"]`);
+    if(row&&p){
+      const badge=row.querySelector('.status-badge');
+      if(badge&&p.status){badge.textContent=p.status;badge.className=`status-badge ${statusCls(p.status)}`;}
+      const lc=row.querySelector('.last-called');if(lc)lc.textContent='Today';
+    }
+    abRenderBatchBar();
+    if(document.getElementById('abEditModal'))window._abEditLead(pid,true);
+  }else if(document.getElementById('abEditModal'))window._abEditLead(pid,true);
+}
+window._abSend=pid=>{
+  if(!abSendCore(pid,abKind))toast('Add a template first (✍️ Templates tab)');
 };
 function renderAbTabsOnly(){ // keep the "to log" counter fresh without redrawing the list
   const pending=abAllSends().filter(s=>abOut(s)==='pending').length;
   const t=document.querySelectorAll('.ab-tab')[2];
   if(t)t.innerHTML='📝 Log results'+(pending?` <span class="ab-badge">${pending}</span>`:'');
 }
+
+// ═══ Inside a batch: current template + quick switch ═══
+function abRenderBatchBar(){
+  const el=document.getElementById('abBatchBar');if(!el)return;
+  if(currentView!=='prospects'||!activeBatch||getBatchType(activeBatch)!=='ekko'){el.innerHTML='';el.style.display='none';return;}
+  el.style.display='block';
+  const part=k=>{
+    const ki=abKindInfo(k),live=abLive(k);
+    if(!live.length)return `<div class="ab-bb-item"><span class="ab-bb-k">${ki.icon} ${ki.label}</span><span class="ab-meta">no split-test templates (uses your normal one)</span></div>`;
+    const sel=abCurrentPick(k),left=abLeft[k]||0;
+    return `<div class="ab-bb-item"><span class="ab-bb-k">${ki.icon} ${ki.label}</span>
+      <select class="filter-select" onchange="window._abPickFor('${k}',this.value)">
+        ${live.map(v=>`<option value="${v.id}" ${sel===v.id?'selected':''}>Template ${v.letter}${v.nick?' · '+esc(v.nick):''}</option>`).join('')}
+        <option value="auto" ${sel==='auto'?'selected':''}>🔄 Auto-rotate</option>
+      </select>${left>0&&sel!=='auto'?`<b class="ab-left">${left} left</b>`:''}</div>`;
+  };
+  el.innerHTML=`<div class="ab-bb"><span class="ab-bb-t">🧪 Sending with</span>${part('precall')}${part('missed')}<button class="btn btn-ghost" onclick="window._goAb()">Open Split Test →</button></div>`;
+}
+window._abPickFor=(k,v)=>{abPick[k]=v;abSavePick();abRenderBatchBar();};
+const abShortDate=iso=>{const d=new Date(iso);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});};
+const abLocalDate=iso=>new Date(iso).toLocaleDateString('en-CA');
+function abRowChips(p){
+  const sends=[...(p.abSends||[])].sort((a,b)=>a.sentAt.localeCompare(b.sentAt));
+  if(!sends.length)return '';
+  const out=sends.slice(-4).map(s=>{
+    const v=abVariants.find(x=>x.id===s.vid);const L=v?v.letter:'?';
+    return `<span class="ab-chip sm v${abIdx(L)}" title="Tap to edit">${abKindInfo(s.kind).icon}${L} · ${abShortDate(s.sentAt)}</span>`;
+  }).join('');
+  return `<div class="ab-rowlog-in" onclick="window._abEditLead('${p.id}')">${sends.length>4?`<span class="ab-meta">+${sends.length-4} earlier</span>`:''}${out}</div>`;
+}
+
+// ═══ Fix-it window: see / change / delete the messages logged for one lead ═══
+window._abEditLead=(pid,refresh)=>{
+  const p=prospects.find(x=>x.id===pid);if(!p)return;
+  let ov=document.getElementById('abEditModal');
+  if(!ov){ov=document.createElement('div');ov.className='modal-bg';ov.id='abEditModal';document.body.appendChild(ov);onBgClick(ov,()=>ov.remove());}
+  const sends=[...(p.abSends||[])].sort((a,b)=>b.sentAt.localeCompare(a.sentAt));
+  const rows=sends.map(s=>{
+    const vs=abVarsOf(s.kind);
+    return `<div class="ab-ed-row">
+      <div class="ab-ed-top"><b>${abKindInfo(s.kind).icon} ${abKindInfo(s.kind).label}</b>
+        <select class="filter-select" onchange="window._abEdField('${pid}','${s.id}','vid',this.value)">
+          ${vs.map(v=>`<option value="${v.id}" ${v.id===s.vid?'selected':''}>Template ${v.letter}${v.nick?' · '+esc(v.nick):''}</option>`).join('')}
+          ${vs.some(v=>v.id===s.vid)?'':`<option value="${s.vid}" selected>${esc(s.vid)}</option>`}
+        </select>
+        <input class="filter-input" type="date" style="width:140px;color-scheme:dark" value="${abLocalDate(s.sentAt)}" onchange="window._abEdField('${pid}','${s.id}','date',this.value)"/>
+        <button class="btn btn-danger" onclick="window._abEdDel('${pid}','${s.id}')" title="Delete this entry (e.g. a double click)">🗑 Delete</button></div>
+      <div class="ab-outs">${AB_OUTCOMES.map(o=>`<button class="ab-out ${abOut(s)===o.key?'on o-'+o.key:''}" onclick="window._abSetOutcome('${pid}','${s.id}','${o.key}')">${o.icon} ${o.label}</button>`).join('')}</div>
+    </div>`;
+  }).join('');
+  const addKinds=AB_KINDS.map(k=>`<option value="${k.key}">${k.icon} ${k.label}</option>`).join('');
+  ov.innerHTML=`<div class="modal" style="max-width:600px" onclick="event.stopPropagation()">
+    <h2>🧪 Messages sent — ${esc(p.preferredName||p.name||'')}</h2>
+    <p class="ab-hint">Each lead counts once per message type, so extra clicks are never counted twice. Here you can fix the template or date, or delete a test.</p>
+    ${rows||'<div class="ab-empty">Nothing logged for this lead yet.</div>'}
+    <div class="ab-ed-add"><b>➕ Add one I forgot</b> <span class="ab-meta">(one per message type)</span>
+      <select class="filter-select" id="abAddKind" onchange="window._abAddKindChange()">${addKinds}</select>
+      <select class="filter-select" id="abAddVar"></select>
+      <input class="filter-input" id="abAddDate" type="date" style="width:140px;color-scheme:dark" value="${today()}"/>
+      <button class="btn btn-secondary" onclick="window._abEdAdd('${pid}')">Add</button></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="document.getElementById('abEditModal').remove()">Close</button></div>
+  </div>`;
+  window._abAddKindChange();
+};
+window._abAddKindChange=()=>{
+  const k=document.getElementById('abAddKind')?.value,sel=document.getElementById('abAddVar');if(!sel)return;
+  sel.innerHTML=abVarsOf(k).map(v=>`<option value="${v.id}">Template ${v.letter}${v.nick?' · '+esc(v.nick):''}</option>`).join('')||'<option value="">(no templates)</option>';
+};
+window._abEdField=async(pid,sid,field,val)=>{
+  const p=prospects.find(x=>x.id===pid);if(!p||!val)return;
+  const arr=(p.abSends||[]).map(s=>{
+    if(s.id!==sid)return s;
+    if(field==='vid')return{...s,vid:val};
+    const t=new Date(s.sentAt);const [y,m,d]=val.split('-').map(Number);
+    t.setFullYear(y,m-1,d);                       // change the day, keep the time
+    return{...s,sentAt:t.toISOString()};
+  });
+  if(await abSave(pid,arr))toast('Updated ✓');
+  abAfterChange(pid);
+};
+window._abEdDel=async(pid,sid)=>{
+  const p=prospects.find(x=>x.id===pid);if(!p)return;
+  if(!confirm('Delete this entry? It will no longer count in your results.'))return;
+  if(await abSave(pid,(p.abSends||[]).filter(s=>s.id!==sid)))toast('Deleted ✓');
+  abAfterChange(pid);
+};
+window._abEdAdd=async pid=>{
+  const p=prospects.find(x=>x.id===pid);if(!p)return;
+  const kind=document.getElementById('abAddKind').value,vid=document.getElementById('abAddVar').value,date=document.getElementById('abAddDate').value;
+  if(!vid||!date){toast('Pick a template and a date');return;}
+  if((p.abSends||[]).some(s=>s.kind===kind)){toast(`Already has a ${abKindInfo(kind).label} entry. Change that one instead.`);return;}
+  const t=new Date();const [y,m,d]=date.split('-').map(Number);t.setFullYear(y,m-1,d);
+  const entry={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind,vid,sentAt:t.toISOString(),outcome:'pending'};
+  if(await abSave(pid,[...(p.abSends||[]),entry]))toast('Added ✓');
+  abAfterChange(pid);
+};
 
 // ═══ TAB 2 — TEMPLATES ═══
 function abTmplHtml(){
@@ -4359,7 +4513,7 @@ function abLogHtml(){
     const v=abVariants.find(x=>x.id===s.vid);const L=v?v.letter:'?';const cur=abOut(s);
     return `<div class="ab-row">
       <div class="ab-who"><div class="ab-name">${esc(s.pname)}</div>
-        <div class="ab-sub"><span class="ab-chip sm v${abIdx(L)}">${L}</span> ${abAgo(s.sentAt)}</div></div>
+        <div class="ab-sub"><span class="ab-chip sm v${abIdx(L)}">${L}</span> ${abAgo(s.sentAt)} · ${abShortDate(s.sentAt)} · <a href="#" style="color:var(--gold)" onclick="event.preventDefault();window._abEditLead('${s.pid}')">edit / delete</a></div></div>
       <div class="ab-outs">${AB_OUTCOMES.map(o=>`<button class="ab-out ${cur===o.key?'on o-'+o.key:''}" onclick="window._abSetOutcome('${s.pid}','${s.id}','${o.key}')">${o.icon} ${o.label}</button>`).join('')}</div>
     </div>`;
   }).join('');
@@ -4383,8 +4537,10 @@ window._abSetOutcome=async(pid,sid,out)=>{
   const arr=(p.abSends||[]).map(s=>s.id===sid?{...s,outcome:abOut(s)===out?'pending':out,loggedAt:new Date().toISOString()}:s);
   const y=document.getElementById('abView').scrollTop;
   const ok=abSave(pid,arr);
-  renderAb();document.getElementById('abView').scrollTop=y;
+  if(currentView==='ab'){renderAb();document.getElementById('abView').scrollTop=y;}
+  else abAfterChange(pid);
   await ok;
+  if(document.getElementById('abEditModal'))window._abEditLead(pid,true);
 };
 window._abBulkNone=async()=>{
   const days=Math.max(1,+document.getElementById('abOldDays').value||2);

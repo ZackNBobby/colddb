@@ -585,14 +585,36 @@
     .cl-list{margin-top:8px;flex-direction:column;gap:4px;}
     .cl-batch{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);}
     .cl-batch b{background:rgba(240,165,0,.14);border-radius:9px;padding:0 7px;color:var(--gold);}
-    .cl-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;padding:6px 10px;background:rgba(96,165,250,.06);border:1px solid rgba(96,165,250,.16);border-radius:7px;}
+    .lc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:6px;}
+    .lc-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:9px 10px;background:rgba(96,165,250,.06);border:1px solid rgba(96,165,250,.18);border-radius:10px;min-width:0;font-size:11px;}
+    .lc-top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;}
+    .lc-top .cl-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;}
+    .lc-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;margin-top:auto;font-size:10px;color:var(--dim);}
+    .lc-card .cl-steps{flex:0 0 auto;min-width:0;}
+    .lc-card .cl-called-on{margin-left:0;}
+    .lc-card .cl-date{width:124px;min-width:0;}
     .cl-name{font-weight:700;color:var(--text);min-width:120px;cursor:pointer;}
     .cl-name:hover{color:var(--gold);text-decoration:underline;}
     .cl-steps{flex:1;display:flex;gap:4px;flex-wrap:wrap;min-width:90px;}
     .cl-steps i{font-style:normal;font-size:10px;padding:1px 7px;border-radius:8px;background:rgba(45,212,191,.12);color:#2dd4bf;}
     .cl-steps em{font-size:10px;color:var(--dim);font-style:normal;}
-    .cl-date{min-width:132px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:3px 6px;font-size:11px;font-family:'Inter',sans-serif;color-scheme:dark;}
-    .cl-del{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.35);color:#f87171;border-radius:6px;padding:3px 9px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;}
+    .cl-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;margin-left:auto;}
+    .cl-date{flex:0 0 auto;width:150px;min-width:150px;box-sizing:border-box;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:3px 6px;font-size:11px;font-family:'Inter',sans-serif;color-scheme:dark;}
+    .cl-appt{font-size:10px;color:#c084fc;white-space:nowrap;background:rgba(192,132,252,.1);border-radius:8px;padding:1px 7px;}
+    .cl-called-on{font-size:10px;color:var(--dim);margin-left:auto;white-space:nowrap;}
+    .cl-empty{font-size:11px;color:var(--dim);padding:10px 4px;}
+    .cl-tabs{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0 2px;}
+    .cl-tab{background:transparent;border:1px solid color-mix(in srgb,var(--tc) 35%,transparent);color:var(--tc);border-radius:9px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;}
+    .cl-tab b{background:rgba(255,255,255,.1);border-radius:8px;padding:0 6px;margin-left:3px;}
+    .cl-tab.on{background:color-mix(in srgb,var(--tc) 18%,transparent);box-shadow:0 0 0 1px var(--tc);}
+    .cl-bb{margin-top:8px;border:1px solid var(--border);border-radius:9px;overflow:hidden;font-size:11px;}
+    .cl-bb-h,.cl-bb-r{display:grid;grid-template-columns:minmax(90px,1.6fr) repeat(5,1fr);gap:6px;padding:5px 10px;align-items:center;}
+    .cl-bb-h{background:rgba(255,255,255,.04);color:var(--dim);font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;}
+    .cl-bb-r{border-top:1px solid var(--border);}
+    .cl-bb-h span:not(:first-child),.cl-bb-r b{text-align:center;}
+    .stats-funnel-step.clickable,.stats-sum-card.clickable{cursor:pointer;}
+    .stats-funnel-step.clickable:hover,.stats-sum-card.clickable:hover{filter:brightness(1.3);}
+    .cl-del{flex:0 0 auto;white-space:nowrap;position:relative;z-index:1;background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.35);color:#f87171;border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700;cursor:pointer;font-family:'Inter',sans-serif;}
     .cl-del:hover{background:rgba(248,113,113,.2);}
     .cl-help{font-size:10px;color:var(--dim);margin-top:4px;line-height:1.6;}
     .cl-undo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;margin:0 0 14px;padding:9px 14px;border-radius:10px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:#fbbf24;}
@@ -1472,7 +1494,7 @@ function closingModal(existing=null){
           <input type="hidden" id="cm_prospect_id" value="${esc(existing?.prospectId||'')}"/>
         </div>
       </div>
-      <div class="fg"><label>Date Closed</label><input id="cm_date" type="date" value="${existing?.closedDate||new Date().toISOString().slice(0,10)}"/></div>
+      <div class="fg"><label>Date Closed</label><input id="cm_date" type="date" value="${existing?.closedDate||today()}"/></div>
     </div>
     <div class="field-row single"><div class="fg"><label>Batch</label>
       <select id="cm_batch"><option value="">— Select batch —</option>${batchOpts}</select>
@@ -1815,7 +1837,10 @@ function calcAge(dob){
   }
   const y=parseInt(dob,10);return y?new Date().getFullYear()-y:'—';
 }
-function today(){return new Date().toISOString().slice(0,10);}
+// Dates are YYYY-MM-DD in YOUR time zone (not UTC). Using UTC put 12am–8am Singapore on the previous day
+// and shifted every week/month boundary by one day.
+function localISO(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function today(){return localISO(new Date());}
 function daysSince(d){if(!d)return 'Never';if(d===today())return 'Today';const n=Math.round((new Date(today())-new Date(d))/86400000);return n===1?'Yesterday':`${n}d ago`;}
 function fmtShortDate(d){if(!d)return'—';const[,m,day]=d.split('-');const mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return`${parseInt(day,10)} ${mo[parseInt(m,10)-1]}`;}
 function fuClass(d){if(!d)return '';const t=today();return d<t?'fu-overdue':d===t?'fu-today':'';}
@@ -2488,6 +2513,7 @@ function showDashboard(){
 }
 
 let _statsOpenLists=new Set();   // which 'Who I called' lists are open (kept open when the page refreshes)
+let _statsTabs={};               // which step tab (Called / Appt…) is showing per period
 let _statsLastRemoved=null;      // for the Undo button
 let _statsMode='week'; // 'week' | 'month'
 let _statsMonthOffset=0; // 0=current month, -1=prev, etc.
@@ -2504,16 +2530,19 @@ function showStats(){
 function _statsRange(start,end){
   // Funnel anchored to call date: "of people I called this period, how many progressed?"
   const calledInPeriod=prospects.filter(p=>p.lastCalledDate&&p.lastCalledDate>=start&&p.lastCalledDate<=end);
-  // Appt list: appointments falling in this period (calendar view of who to meet)
+  // Meetings that fall in this period (by meeting date) — a separate "calendar" view
   const apptProspects=prospects.filter(p=>p.appointmentDate&&p.appointmentDate>=start&&p.appointmentDate<=end);
+  const contactedP=calledInPeriod.filter(p=>p.pickedUp||p.contacted);
+  const apptSetP=calledInPeriod.filter(p=>p.meetingSet);
+  const metP=calledInPeriod.filter(p=>p.met);
+  const convP=calledInPeriod.filter(p=>p.purchased);
   return{
-    called:calledInPeriod.length,
-    calledProspects:calledInPeriod,
-    contacted:calledInPeriod.filter(p=>p.pickedUp||p.contacted).length,
-    appts:calledInPeriod.filter(p=>p.meetingSet).length,
+    called:calledInPeriod.length,calledProspects:calledInPeriod,
+    contacted:contactedP.length,contactedProspects:contactedP,
+    appts:apptSetP.length,apptSetProspects:apptSetP,
+    met:metP.length,metProspects:metP,
+    converted:convP.length,convertedProspects:convP,
     apptProspects,
-    met:calledInPeriod.filter(p=>p.met).length,
-    converted:calledInPeriod.filter(p=>p.purchased).length,
   };
 }
 
@@ -2528,8 +2557,8 @@ function _weeksInMonth(year,month){
     const sun=new Date(mon);sun.setDate(mon.getDate()+6);
     const fmtD=d=>`${d.getDate()} ${d.toLocaleDateString('en-SG',{month:'short'})}`;
     weeks.push({
-      start:mon.toISOString().slice(0,10),
-      end:sun.toISOString().slice(0,10),
+      start:localISO(mon),
+      end:localISO(sun),
       label:`${fmtD(mon)} – ${fmtD(sun)}`,
     });
     mon=new Date(mon);mon.setDate(mon.getDate()+7);
@@ -2541,7 +2570,7 @@ function _statsEarliestMonth(){
   // Find the earliest month that has any tracked data
   const dates=prospects.flatMap(p=>[p.lastCalledDate,p.appointmentDate,p.metDate,p.purchasedDate]).filter(Boolean).sort();
   if(!dates.length)return{year:new Date().getFullYear(),month:new Date().getMonth()};
-  const d=new Date(dates[0]);return{year:d.getFullYear(),month:d.getMonth()};
+  const[ey,em]=dates[0].split('-').map(Number);return{year:ey,month:em-1};
 }
 
 function renderStatsView(){
@@ -2553,7 +2582,7 @@ function renderStatsView(){
   const refDate=new Date(now.getFullYear(),now.getMonth()+_statsMonthOffset,1);
   const yr=refDate.getFullYear(),mo=refDate.getMonth();
   const monthLabel=refDate.toLocaleDateString('en-SG',{month:'long',year:'numeric'});
-  const currentWeekMon=(d=>{const m=new Date(d);m.setDate(m.getDate()-((m.getDay()+6)%7));return m.toISOString().slice(0,10);})(now);
+  const currentWeekMon=(d=>{const m=new Date(d);m.setDate(m.getDate()-((m.getDay()+6)%7));return localISO(m);})(now);
   const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
   const canGoBack=_statsMonthOffset>-maxBack,canGoFwd=_statsMonthOffset<0;
 
@@ -2567,30 +2596,41 @@ function renderStatsView(){
     </div>`:''}
   </div>`;
 
-  // "Who I called" — grouped by batch. Fix the date, or remove a call that shouldn't count.
-  const calledListHtml=(listId,list)=>{
-    if(!list.length)return'';
+  // One tidy panel per period: tap Called / Contacted / Appt / Met / Converted to see exactly who, grouped by batch.
+  const STEPS=[['called','📞 Called','calledProspects','#60a5fa'],['contacted','Contacted','contactedProspects','#2dd4bf'],['appt','📅 Appt set','apptSetProspects','#c084fc'],['met','🤝 Met','metProspects','#fbbf24'],['converted','✅ Converted','convertedProspects','#4ade80'],['meetings','🗓 Meetings in period','apptProspects','#c084fc']];
+  const detailHtml=(listId,s)=>{
+    if(!s.called&&!s.apptProspects.length)return'';
     const open=_statsOpenLists.has(listId);
+    const tab=_statsTabs[listId]||'called';
+    const cur=STEPS.find(x=>x[0]===tab)||STEPS[0];
+    const list=s[cur[2]];
+    // by-batch scoreboard
+    const bb={};
+    s.calledProspects.forEach(p=>{const k=p.batch||'No batch';const r=bb[k]=bb[k]||{c:0,ct:0,a:0,m:0,v:0};r.c++;if(p.pickedUp||p.contacted)r.ct++;if(p.meetingSet)r.a++;if(p.met)r.m++;if(p.purchased)r.v++;});
+    const bKeys=Object.keys(bb).sort();
+    const bbHtml=bKeys.length?`<div class="cl-bb"><div class="cl-bb-h"><span>Batch</span><span>Called</span><span>Contacted</span><span>Appt</span><span>Met</span><span>Conv.</span></div>${bKeys.map(k=>`<div class="cl-bb-r"><span>${esc(k)}</span><b style="color:#60a5fa">${bb[k].c}</b><b style="color:#2dd4bf">${bb[k].ct||'–'}</b><b style="color:#c084fc">${bb[k].a||'–'}</b><b style="color:#fbbf24">${bb[k].m||'–'}</b><b style="color:#4ade80">${bb[k].v||'–'}</b></div>`).join('')}</div>`:'';
+    const tabsHtml=`<div class="cl-tabs">${STEPS.map(st=>`<button class="cl-tab ${st[0]===cur[0]?'on':''}" style="--tc:${st[3]}" onclick="window._statsTab('${listId}','${st[0]}')">${st[1]} <b>${s[st[2]].length}</b></button>`).join('')}</div>`;
     const byBatch={};
     list.forEach(p=>{(byBatch[p.batch||'No batch']=byBatch[p.batch||'No batch']||[]).push(p);});
+    const isMeet=cur[0]==='meetings';
     const groups=Object.keys(byBatch).sort().map(bn=>{
-      const rows=byBatch[bn].sort((a,b)=>(b.lastCalledDate||'').localeCompare(a.lastCalledDate||'')||(a.name||'').localeCompare(b.name||'')).map(p=>{
+      const rows=byBatch[bn].sort((a,b)=>isMeet?(a.appointmentDate||'').localeCompare(b.appointmentDate||''):((b.lastCalledDate||'').localeCompare(a.lastCalledDate||'')||(a.name||'').localeCompare(b.name||''))).map(p=>{
         const steps=[(p.pickedUp||p.contacted)?'Contacted':'',p.meetingSet?'Appt':'',p.met?'Met':'',p.purchased?'Converted':''].filter(Boolean);
-        return`<div class="cl-row">
-          <span class="cl-name" title="Open this lead" onclick="window._statsOpenLead('${p.id}')">${esc(p.preferredName||p.name||'—')}</span>
-          <span class="cl-steps">${steps.length?steps.map(x=>`<i>${x}</i>`).join(''):'<em>no ticks yet</em>'}</span>
-          <input class="cl-date" type="date" value="${esc(p.lastCalledDate||'')}" title="Day you really called" onchange="window._statsSetCallDate('${p.id}',this.value)"/>
-          <button class="cl-del" title="Don't count this as a call in my stats" onclick="window._statsRemoveCall('${p.id}')">🗑 Remove</button>
+        const appt=p.appointmentDate?`<span class="cl-appt">📅 ${fmtShortDate(p.appointmentDate)}${p.appointmentTime?' @ '+esc(p.appointmentTime):''}</span>`:'';
+        const nameCell=`<span class="cl-name" title="Open this lead" onclick="window._statsOpenLead('${p.id}')">${esc(p.preferredName||p.name||'—')}</span>`;
+        const stepCell=`<span class="cl-steps">${steps.length?steps.map(x=>`<i>${x}</i>`).join(''):'<em>no ticks yet</em>'}</span>`;
+        if(isMeet)return`<div class="lc-card"><div class="lc-top">${nameCell}</div>${appt}${stepCell}<span class="cl-called-on">called ${p.lastCalledDate?fmtShortDate(p.lastCalledDate):'—'}</span></div>`;
+        return`<div class="lc-card"><div class="lc-top">${nameCell}<button class="cl-del" title="Don't count this as a call in my stats" onclick="window._statsRemoveCall('${p.id}')">🗑</button></div>${appt}${stepCell}
+          <div class="lc-foot"><span>Called on</span><input class="cl-date" type="date" value="${esc(p.lastCalledDate||'')}" title="Day you really called" onchange="window._statsSetCallDate('${p.id}',this.value)"/></div>
         </div>`;
       }).join('');
-      return`<div class="cl-batch"><span>${esc(bn)}</span><b>${byBatch[bn].length}</b></div>${rows}`;
-    }).join('');
+      return`<div class="cl-batch"><span>${esc(bn)}</span><b>${byBatch[bn].length}</b></div><div class="lc-grid">${rows}</div>`;
+    }).join('')||`<div class="cl-empty">Nobody here for this period.</div>`;
+    const help=isMeet?'These are meetings happening in this period (by meeting date), whenever you called them.':'Wrong day? Change the date to when you really called. Shouldn\'t count at all? Tap 🗑. Your ticks stay as they are.';
     return`<div class="stats-appt-toggle cl-toggle" onclick="window._toggleCalledList('${listId}')">
-        <span id="clarr-${listId}" style="display:inline-block;transition:transform .2s;${open?'transform:rotate(90deg)':''}">▶</span> 👥 Who I called (${list.length}) — by batch
+        <span id="clarr-${listId}" style="display:inline-block;transition:transform .2s;${open?'transform:rotate(90deg)':''}">▶</span> 👥 See who — by batch &nbsp;<span style="opacity:.7">(${s.called} called · ${s.appts} appt set)</span>
       </div>
-      <div id="cl-list-${listId}" class="cl-list" style="display:${open?'flex':'none'}">${groups}
-        <div class="cl-help">Wrong day? Change the date to when you really called. Shouldn't count at all? Tap Remove. Your ticks stay as they are.</div>
-      </div>`;
+      <div id="cl-list-${listId}" class="cl-list" style="display:${open?'flex':'none'}">${bbHtml}${tabsHtml}${groups}<div class="cl-help">${help}</div></div>`;
   };
   const undoBar=_statsLastRemoved?`<div class="cl-undo">Removed <b>${esc(_statsLastRemoved.name)}</b> from the call stats. <button onclick="window._statsUndoRemove()">↩ Undo</button></div>`:'';
 
@@ -2613,7 +2653,7 @@ function renderStatsView(){
   };
 
   // Funnel step helper
-  const fStep=(val,pctStr,label,color,dim)=>`<div class="stats-funnel-step">
+  const fStep=(val,pctStr,label,color,dim,lid,key)=>`<div class="stats-funnel-step${lid&&val?' clickable':''}" ${lid&&val?`onclick="window._statsStep('${lid}','${key}')" title="Tap to see who"`:''}>
     <div class="stats-funnel-val" style="color:${color};${dim?'opacity:.3':''}">${val||'—'}</div>
     <div class="stats-funnel-pct" style="color:${color}">${val?pctStr:''}</div>
     <div class="stats-funnel-lbl">${label}</div>
@@ -2622,20 +2662,19 @@ function renderStatsView(){
 
   if(_statsMode==='week'){
     const weeks=_weeksInMonth(yr,mo);
-    const mStart=new Date(yr,mo,1).toISOString().slice(0,10);
-    const mEnd=new Date(yr,mo+1,0).toISOString().slice(0,10);
+    const mStart=localISO(new Date(yr,mo,1));
+    const mEnd=localISO(new Date(yr,mo+1,0));
     const mTot=_statsRange(mStart,mEnd);
     const maxCalls=Math.max(1,...weeks.map(w=>_statsRange(w.start,w.end).called));
 
     const mSummary=`<div class="stats-summary-row" style="margin-bottom:6px">
-      <div class="stats-sum-card"><div class="stats-sum-num" style="color:#60a5fa">${mTot.called}</div><div class="stats-sum-label">📞 Calls</div></div>
-      <div class="stats-sum-card"><div class="stats-sum-num" style="color:#2dd4bf">${mTot.contacted}<span style="font-size:13px;opacity:.7;margin-left:6px">${pct(mTot.contacted,mTot.called)}</span></div><div class="stats-sum-label">Contacted</div></div>
-      <div class="stats-sum-card"><div class="stats-sum-num" style="color:#c084fc">${mTot.appts}<span style="font-size:13px;opacity:.7;margin-left:6px">${pct(mTot.appts,mTot.called)}</span></div><div class="stats-sum-label">📅 Appt Set</div></div>
-      <div class="stats-sum-card"><div class="stats-sum-num" style="color:#fbbf24">${mTot.met}<span style="font-size:13px;opacity:.7;margin-left:6px">${pct(mTot.met,mTot.called)}</span></div><div class="stats-sum-label">🤝 Met</div></div>
-      <div class="stats-sum-card"><div class="stats-sum-num" style="color:#4ade80">${mTot.converted}<span style="font-size:13px;opacity:.7;margin-left:6px">${pct(mTot.converted,mTot.called)}</span></div><div class="stats-sum-label">✅ Converted</div></div>
+      <div class="stats-sum-card clickable" onclick="window._statsStep('mcalls-'+'${'${mStart.slice(0,7)}'}','called')"><div class="stats-sum-num" style="color:#60a5fa">${mTot.called}</div><div class="stats-sum-label">📞 Calls</div></div>
+      <div class="stats-sum-card clickable" onclick="window._statsStep('mcalls-'+'${'${mStart.slice(0,7)}'}','contacted')"><div class="stats-sum-num" style="color:#2dd4bf">${mTot.contacted}<span style="font-size:13px;opacity:.7;margin-left:6px">${pct(mTot.contacted,mTot.called)}</span></div><div class="stats-sum-label">Contacted</div></div>
+      <div class="stats-sum-card clickable" onclick="window._statsStep('mcalls-'+'${'${mStart.slice(0,7)}'}','appt')"><div class="stats-sum-num" style="color:#c084fc">${mTot.appts}<span style="font-size:13px;opacity:.7;margin-left:6px">${pct(mTot.appts,mTot.called)}</span></div><div class="stats-sum-label">📅 Appt Set</div></div>
+      <div class="stats-sum-card clickable" onclick="window._statsStep('mcalls-'+'${'${mStart.slice(0,7)}'}','met')"><div class="stats-sum-num" style="color:#fbbf24">${mTot.met}<span style="font-size:13px;opacity:.7;margin-left:6px">${pct(mTot.met,mTot.called)}</span></div><div class="stats-sum-label">🤝 Met</div></div>
+      <div class="stats-sum-card clickable" onclick="window._statsStep('mcalls-'+'${'${mStart.slice(0,7)}'}','converted')"><div class="stats-sum-num" style="color:#4ade80">${mTot.converted}<span style="font-size:13px;opacity:.7;margin-left:6px">${pct(mTot.converted,mTot.called)}</span></div><div class="stats-sum-label">✅ Converted</div></div>
     </div>
-    ${calledListHtml('mcalls-'+mStart.slice(0,7),mTot.calledProspects)}
-    ${apptListHtml('month-'+mStart.slice(0,7),mTot.apptProspects)}`;
+    ${detailHtml('mcalls-'+mStart.slice(0,7),mTot)}`;
 
     const cards=weeks.map(w=>{
       const s=_statsRange(w.start,w.end);
@@ -2649,31 +2688,30 @@ function renderStatsView(){
           <div class="stats-mini-bar-wrap"><div class="stats-mini-bar-fill" style="width:${barW}%"></div></div>
         </div>
         <div class="stats-funnel-row">
-          ${fStep(s.called,'base','📞 Called','#60a5fa',!s.called)}
+          ${fStep(s.called,'base','📞 Called','#60a5fa',!s.called,'calls-'+lid,'called')}
           ${fArr}
-          ${fStep(s.contacted,pct(s.contacted,s.called),'Contacted','#2dd4bf',!s.contacted)}
+          ${fStep(s.contacted,pct(s.contacted,s.called),'Contacted','#2dd4bf',!s.contacted,'calls-'+lid,'contacted')}
           ${fArr}
-          ${fStep(s.appts,pct(s.appts,s.called),'📅 Appt Set','#c084fc',!s.appts)}
+          ${fStep(s.appts,pct(s.appts,s.called),'📅 Appt Set','#c084fc',!s.appts,'calls-'+lid,'appt')}
           ${fArr}
-          ${fStep(s.met,pct(s.met,s.called),'🤝 Met','#fbbf24',!s.met)}
+          ${fStep(s.met,pct(s.met,s.called),'🤝 Met','#fbbf24',!s.met,'calls-'+lid,'met')}
           ${fArr}
-          ${fStep(s.converted,pct(s.converted,s.called),'✅ Converted','#4ade80',!s.converted)}
+          ${fStep(s.converted,pct(s.converted,s.called),'✅ Converted','#4ade80',!s.converted,'calls-'+lid,'converted')}
         </div>
-        ${calledListHtml('calls-'+lid,s.calledProspects)}
-        ${apptListHtml(lid,s.apptProspects)}
+        ${detailHtml('calls-'+lid,s)}
       </div>`;
     }).join('');
 
     el.innerHTML=navHtml+undoBar+`<div class="dash-section-title" style="margin-bottom:10px">${monthLabel} — Monthly Total</div>`+mSummary+
       `<div class="dash-section-title" style="margin-top:20px;margin-bottom:10px">Weekly Breakdown</div>`+cards+
       `<div style="margin-top:12px;font-size:10px;color:var(--dim);line-height:1.7">
-        % = of calls made this period &nbsp;·&nbsp; Appt list shows meetings scheduled for this period
+        Numbers = people you called in this period and how far they got (% = of those called). Tap any number to see who.
       </div>`;
   } else {
     const months=[];
     for(let i=0;i<=maxBack;i++){
       const d=new Date(now.getFullYear(),now.getMonth()-i,1);
-      const mS=d.toISOString().slice(0,10),mE=new Date(d.getFullYear(),d.getMonth()+1,0).toISOString().slice(0,10);
+      const mS=localISO(d),mE=localISO(new Date(d.getFullYear(),d.getMonth()+1,0));
       months.push({label:d.toLocaleDateString('en-SG',{month:'long',year:'numeric'}),start:mS,end:mE,isCurrent:i===0,key:'m-'+mS.slice(0,7)});
     }
     const rows=months.map(m=>{
@@ -2689,15 +2727,16 @@ function renderStatsView(){
             <span class="stats-month-stat"><span style="color:#4ade80">✅</span>&nbsp;<span class="stats-month-stat-num" style="color:#4ade80;${!s.converted?'opacity:.3':''}">${s.converted||'—'}</span>&nbsp;<span style="color:var(--dim);font-size:10px">conv.</span>&nbsp;<span style="color:#4ade80;font-size:10px;opacity:.7">${s.called?'('+pct(s.converted,s.called)+')':''}</span></span>
           </div>
         </div>
-        ${calledListHtml('calls-'+m.key,s.calledProspects)}
-        ${apptListHtml(m.key,s.apptProspects)}
+        ${detailHtml('calls-'+m.key,s)}
       </div>`;
     }).join('');
     el.innerHTML=navHtml+undoBar+`<div style="display:flex;flex-direction:column;gap:8px">${rows}</div>
-      <div style="margin-top:16px;font-size:10px;color:var(--dim)">% = of calls made this period &nbsp;·&nbsp; Appt list shows meetings scheduled for this period</div>`;
+      <div style="margin-top:16px;font-size:10px;color:var(--dim)">Numbers = people you called in this period and how far they got (% = of those called). Tap "See who" on a month to check.</div>`;
   }
 }
 
+window._statsTab=(id,key)=>{_statsTabs[id]=key;_statsOpenLists.add(id);renderStatsView();};
+window._statsStep=(id,key)=>{_statsTabs[id]=key;_statsOpenLists.add(id);renderStatsView();setTimeout(()=>document.getElementById('cl-list-'+id)?.scrollIntoView({block:'nearest',behavior:'smooth'}),30);};
 window._toggleCalledList=id=>{
   const list=document.getElementById('cl-list-'+id),arr=document.getElementById('clarr-'+id);
   if(!list)return;
@@ -2833,8 +2872,8 @@ function renderWeekSummary(){
   const sun=new Date(mon);sun.setDate(mon.getDate()+6);
   const fmt=d=>d.toLocaleDateString('en-SG',{day:'numeric',month:'short'});
   const weekLabel=`${fmt(mon)} – ${fmt(sun)}`;
-  const monStr=mon.toISOString().slice(0,10);
-  const sunStr=sun.toISOString().slice(0,10);
+  const monStr=localISO(mon);
+  const sunStr=localISO(sun);
   const inWeek=d=>d&&d>=monStr&&d<=sunStr;
   const dP=dashProspects();
   const calledWk=dP.filter(p=>inWeek(p.lastCalledDate)).length;
@@ -3331,7 +3370,7 @@ function renderList(){
         ${p.phone?`<div class="wa-quick-btns">
           ${getBatchType(p.batch)==='ekko'?`<span class="wa-quick precall" onclick="event.stopPropagation();window._waQuickOpen('${p.id}','precall')" title="Send pre-call warm-up message">📢 Pre-call</span>`:''}
           ${p.appointmentDate?`<span class="wa-quick reinforce" onclick="event.stopPropagation();window._waQuickOpen('${p.id}','reinforce')" title="Send reinforce message">🔁 Reinforce</span>`:`<span class="wa-quick missed" onclick="event.stopPropagation();window._waQuickOpen('${p.id}','missed')" title="Send missed call message">📵 Missed</span>`}
-          ${(()=>{if(!p.appointmentDate)return'';const t=today(),tom=new Date(Date.now()+86400000).toISOString().slice(0,10);return(p.appointmentDate===t||p.appointmentDate===tom)?`<span class="wa-quick remind" onclick="event.stopPropagation();window._waQuickOpen('${p.id}','remind')" title="Appointment ${p.appointmentDate===t?'TODAY':'tomorrow'} — send reminder">⏰ Remind</span>`:''})()}
+          ${(()=>{if(!p.appointmentDate)return'';const t=today(),tom=localISO(new Date(Date.now()+86400000));return(p.appointmentDate===t||p.appointmentDate===tom)?`<span class="wa-quick remind" onclick="event.stopPropagation();window._waQuickOpen('${p.id}','remind')" title="Appointment ${p.appointmentDate===t?'TODAY':'tomorrow'} — send reminder">⏰ Remind</span>`:''})()}
           ${customWaCategories.map(c=>`<span class="wa-quick custom" onclick="event.stopPropagation();window._waQuickOpen('${p.id}','${c.key}')" title="${esc(c.label)}">${esc(c.label)}</span>`).join('')}
           <span class="wa-quick appt" onclick="event.stopPropagation();window._apptModal('${p.id}')" title="Set appointment">📅 Appt</span>
         </div>`:''}

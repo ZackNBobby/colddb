@@ -729,6 +729,9 @@
     .ab-choose-t{font-size:11px;color:var(--dim);line-height:1.5;white-space:pre-wrap;max-height:90px;overflow:auto;}
     .ab-choose-f{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:10px;}
     .ab-choose-f a{color:var(--dim);cursor:pointer;text-decoration:underline;}
+    .ab-onoff{padding:3px 10px;border-radius:14px;border:1px solid rgba(248,113,113,.5);color:#f87171;font-size:11px;cursor:pointer;}
+    .ab-onoff.on{border-color:rgba(74,222,128,.5);color:#4ade80;}
+    .ab-ok{font-size:12px;font-weight:700;color:#4ade80;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.25);border-radius:10px;padding:8px 12px;margin-bottom:10px;}
     .ab-pick-l{font-size:12px;color:var(--dim);font-weight:700;margin-bottom:6px;}
     .ab-pickchip{cursor:pointer;opacity:.5;font-family:'Inter',sans-serif;}
     .ab-pickchip:hover{opacity:.85;}
@@ -4720,7 +4723,9 @@ function abTmplHtml(){
   const ideas=AB_IDEAS[abKind];
   return `
     ${abKindBar()}
-    <p class="ab-hint">Write 2–3 different versions of your <b>${ki.label}</b> message. The app hands them out in turns, so each gets a fair share of leads.</p>
+    <p class="ab-hint">Write 2–3 different versions of your <b>${ki.label}</b> message. <b>You choose</b> which one to send with — it never switches by itself unless you pick "Auto-rotate" yourself. Tick a template <b>Available</b> so it shows up in your choices.</p>
+    ${vars.length&&!abLive(abKind).length?`<div class="ab-warn" style="margin-bottom:10px">⏸ <b>None of your ${ki.label} templates are marked Available</b>, so the app is using your plain default message. Tick <b>"Available"</b> at the top-right of each template, then press Save, so you can choose between them.</div>`
+      :`<div class="ab-ok">✅ ${abLive(abKind).length} of ${vars.length} ${ki.label} template${vars.length===1?' is':'s are'} available. You pick which one to use — it never switches on its own.</div>`}
     ${vars.length?vars.map(abTmplCard).join(''):`<div class="ab-empty">No ${ki.label} templates yet.</div>`}
     <div class="ab-addrow">
       <button class="btn btn-primary" onclick="window._abAddVar()">+ Add template</button>
@@ -4737,7 +4742,7 @@ function abTmplCard(v){
     <div class="ab-card-h">
       <span class="ab-letter">${v.letter}</span>
       <input class="filter-input ab-nick" id="abn_${v.id}" value="${esc(v.nick)}" placeholder="Nickname (e.g. Short & casual)"/>
-      <label class="ab-check"><input type="checkbox" id="aba_${v.id}" ${v.active?'checked':''}> In rotation</label>
+      <label class="ab-check ab-onoff ${v.active?'on':''}" id="abo_${v.id}"><input type="checkbox" id="aba_${v.id}" ${v.active?'checked':''} onchange="document.getElementById('abo_${v.id}').classList.toggle('on',this.checked);document.getElementById('abov_${v.id}').textContent=this.checked?'Available':'Hidden — tick, then Save'"> <b id="abov_${v.id}">${v.active?'Available':'Hidden — tick, then Save'}</b></label>
       <span class="ab-meta">${used} sent</span>
     </div>
     <textarea class="tmpl-textarea" id="abt_${v.id}" placeholder="Hi {salutation} {name}, ..." oninput="window._abPrev('${v.id}')">${esc(v.text)}</textarea>
@@ -4752,7 +4757,7 @@ function abTmplCard(v){
     <div class="ab-prev" id="abpv_${v.id}"></div>
     <div class="ab-card-f">
       <button class="btn btn-primary" onclick="window._abSaveVar('${v.id}')">Save</button>
-      ${used===0?`<button class="btn btn-danger" onclick="window._abDelVar('${v.id}')">Delete</button>`:`<span class="ab-meta">Has results, so it can't be deleted. Untick "In rotation" to pause it.</span>`}
+      ${used===0?`<button class="btn btn-danger" onclick="window._abDelVar('${v.id}')">Delete</button>`:`<span class="ab-meta">Has results, so it can't be deleted. Untick Available to hide it.</span>`}
     </div>
   </div>`;
 }
@@ -4808,7 +4813,7 @@ window._abSaveVar=async id=>{
   const wasLive=v.active&&(v.text||'').trim();
   v.text=text;v.nick=nick;v.active=active;
   if(!wasLive&&active&&text)v.liveSince=now;   // restart fair turn-taking
-  await abPersist();toast('Saved ✓');renderAb();
+  await abPersist();toast(active&&text?`Saved ✓ — Template ${v.letter} is available to choose`:`Saved — but Template ${v.letter} is hidden (tick Available and Save to choose it)`,5000);renderAb();
 };
 
 // ═══ TAB 3 — LOG RESULTS ═══

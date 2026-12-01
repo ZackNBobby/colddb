@@ -869,6 +869,12 @@
       .stats-summary-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
       .stats-sum-card{min-width:0;padding:10px 12px;}
       .stats-cards-grid{grid-template-columns:1fr;gap:8px;}
+      /* THE WHOLE PAGE SCROLLS on a phone (header scrolls away; no tiny inner scroll box) */
+      html,body{height:auto !important;overflow-y:auto !important;overflow-x:hidden !important;}
+      #app{height:auto !important;min-height:100vh;min-height:100dvh;}
+      #prospectView,.main,.main-inner,.list-pane,#dashView,#salesView,#abView,#statsView{overflow:visible !important;height:auto !important;flex:none !important;}
+      .main-inner{max-width:100%;}
+      #dashView,#statsView,#abView{padding:14px 12px !important;}
       /* LEAD TABLE → one card per lead */
       .prospect-table,.prospect-table tbody{display:block;width:100%;table-layout:auto;}
       .prospect-table thead{display:none;}

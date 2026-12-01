@@ -4461,8 +4461,8 @@ function abPickBarHtml(){
   const quota=cur?`<label class="ab-quota">Use it for the next
       <input class="filter-input" id="abQuota" type="number" min="1" placeholder="no limit" value="${left||''}" style="width:84px" onchange="window._abQuota(this.value)"/> leads
       ${left>0?`<b class="ab-left">${left} left</b>`:''}</label>`:'';
-  const askBox=`<label class="ab-ask"><input type="checkbox" ${abAsk[abKind]?'checked':''} onchange="window._abAskToggle(this.checked)"/> Ask me which template each time I press ${ki.label}</label>`;
-  return `${askBox}<div class="ab-pick-l">${abAsk[abKind]?'If you stop asking, it sends with:':'Send with:'}</div>
+  const askBox=`<label class="ab-ask"><input type="checkbox" ${abAsk[abKind]?'checked':''} onchange="window._abAskToggle(this.checked)"/> Ask me to choose a template on my next ${ki.label} press</label>`;
+  return `${askBox}<div class="ab-pick-l">Send with (stays until you change it):</div>
     <div class="ab-rot">${chips}</div>
     ${quota}
     ${cur?`<div class="ab-prev"><span class="ab-prev-l">Will send (preview for Mr Tan)</span>${esc(abBuildMsg(cur.text,{gender:'M',name:'Tan'}))}</div>`
@@ -4478,19 +4478,25 @@ window._abChoose=(pid,kind)=>{
   ov.onclick=()=>ov.remove();
   ov.innerHTML=`<div class="modal ab-choose" style="max-width:460px" onclick="event.stopPropagation()">
     <h2 style="margin-bottom:2px">${abKindInfo(kind).label} — pick a template</h2>
-    <div class="ab-meta" style="margin-bottom:10px">For ${esc(p.preferredName||p.name||'this lead')}. Tap one and WhatsApp opens, ready to send.</div>
-    ${live.map(v=>`<button class="ab-choose-opt v${abIdx(v.letter)}" onclick="window._abChosen('${pid}','${kind}','${v.id}')">
+    <div class="ab-meta" style="margin-bottom:10px">Tap one and WhatsApp opens, ready to send. It stays your template for the next leads until you change it.</div>
+    ${live.map(v=>` <button class="ab-choose-opt v${abIdx(v.letter)}" onclick="window._abChosen('${pid}','${kind}','${v.id}')">
       <div class="ab-choose-h"><b>Template ${v.letter}${v.nick?' · '+esc(v.nick):''}</b><span>${sends.filter(s=>s.vid===v.id).length} sent</span></div>
       <div class="ab-choose-t">${esc(abBuildMsg(v.text,p))}</div></button>`).join('')}
-    <div class="ab-choose-f"><a onclick="window._abAskOff('${kind}')">Stop asking — use the template I pick on the Split Test bar</a><a onclick="document.getElementById('abChooseModal').remove()">Cancel</a></div>
+    <div class="ab-choose-f"><a onclick="window._abAskOff('${kind}')">Skip — use the one already selected</a><a onclick="document.getElementById('abChooseModal').remove()">Cancel</a></div>
   </div>`;
   document.body.appendChild(ov);
 };
 window._abChosen=(pid,kind,vid)=>{
   document.getElementById('abChooseModal')?.remove();
-  abSendCore(pid,kind,vid);          // runs on this tap, so WhatsApp isn't blocked
+  // Your choice sticks: every following lead uses it until you change it (on the batch bar or the Split Test tab)
+  abPick[kind]=vid;abSavePick();abLeft[kind]=0;
+  abAsk[kind]=false;try{localStorage.setItem('abAsk',JSON.stringify(abAsk));}catch(e){}
+  abRenderBatchBar();abUpdatePickBar();
+  const v=abVariants.find(x=>x.id===vid);
+  if(v)setTimeout(()=>toast(`Template ${v.letter} is now your ${abKindInfo(kind).label} template until you change it — use the "Sending with" bar at the top.`,6500),600);
+  abSendCore(pid,kind);              // runs on this tap, so WhatsApp isn't blocked
 };
-window._abAskOff=kind=>{abAsk[kind]=false;try{localStorage.setItem('abAsk',JSON.stringify(abAsk));}catch(e){}document.getElementById('abChooseModal')?.remove();abUpdatePickBar();toast('OK — it will use the template picked on the Split Test bar.');};
+window._abAskOff=kind=>{abAsk[kind]=false;try{localStorage.setItem('abAsk',JSON.stringify(abAsk));}catch(e){}document.getElementById('abChooseModal')?.remove();abUpdatePickBar();toast('OK — using the template selected in the "Sending with" bar.');};
 window._abAskToggle=on=>{abAsk[abKind]=!!on;try{localStorage.setItem('abAsk',JSON.stringify(abAsk));}catch(e){}abUpdatePickBar();};
 function abUpdatePickBar(){const el=document.getElementById('abPickBar');if(el)el.innerHTML=abPickBarHtml();}
 window._abPickV=id=>{abPick[abKind]=id;abSavePick();abUpdatePickBar();};

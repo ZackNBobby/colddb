@@ -721,6 +721,14 @@
     .ab-chip{display:inline-flex;align-items:center;gap:6px;padding:3px 11px;border-radius:20px;font-size:12px;font-weight:700;color:var(--vc,#fff);border:1px solid var(--vc,#fff);background:color-mix(in srgb,var(--vc,#fff) 12%,transparent);}
     .ab-chip b{background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:0 7px;}
     .ab-chip.sm{padding:1px 8px;font-size:11px;}
+    .ab-ask{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--text);margin-bottom:10px;cursor:pointer;}
+    .ab-choose-opt{display:block;width:100%;text-align:left;background:rgba(255,255,255,.04);border:1px solid var(--border);border-left:4px solid var(--vc,#60a5fa);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;color:var(--text);font-family:'Inter',sans-serif;}
+    .ab-choose-opt:hover{background:rgba(255,255,255,.09);}
+    .ab-choose-h{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;}
+    .ab-choose-h span{color:var(--dim);font-size:10px;}
+    .ab-choose-t{font-size:11px;color:var(--dim);line-height:1.5;white-space:pre-wrap;max-height:90px;overflow:auto;}
+    .ab-choose-f{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:10px;}
+    .ab-choose-f a{color:var(--dim);cursor:pointer;text-decoration:underline;}
     .ab-pick-l{font-size:12px;color:var(--dim);font-weight:700;margin-bottom:6px;}
     .ab-pickchip{cursor:pointer;opacity:.5;font-family:'Inter',sans-serif;}
     .ab-pickchip:hover{opacity:.85;}
@@ -2285,7 +2293,11 @@ window._waQuickOpen=async(pid,type)=>{
   const p=prospects.find(x=>x.id===pid);
   if(!p||!p.phone){toast('No phone number for this lead');return;}
   // Ekko Pre-call / Missed: use the split-test template you picked (and log it)
-  if((type==='precall'||type==='missed')&&getBatchType(p.batch)==='ekko'&&abLive(type).length&&abSendCore(pid,type))return;
+  if((type==='precall'||type==='missed')&&getBatchType(p.batch)==='ekko'&&abLive(type).length){
+    // "Ask me each time": let you choose the template first (only for a lead not yet counted for this message type)
+    if(abAsk[type]&&abLive(type).length>1&&!(p.abSends||[]).some(x=>x.kind===type)){window._abChoose(pid,type);return;}
+    if(abSendCore(pid,type))return;
+  }
   const tpl=lookupTemplate(getBatchType(p.batch),type);
   if(!tpl){toast('No template set — click 💬 to add one.');return;}
   if(!waMissingOk(tpl,p))return;
@@ -3539,8 +3551,10 @@ window._addCall=async id=>{
   const row=document.querySelector(`tr[data-id="${id}"]`);
   if(row){
     row.querySelector('.call-count').textContent=`${c}x`;
-    const lc=row.querySelector('.last-called');if(lc)lc.textContent='Today';
+    const lc=row.querySelector('.last-called');if(lc&&(p.lastCalledDate||td)===td)lc.textContent='Today';
   }
+  // Pressing the call button also ticks the "Called" checkbox for you
+  if(!p.pickedUp)await window._flag(id,'pickedUp',true);
   if(selectedId===id){const upd=prospects.find(x=>x.id===id);if(upd)renderDetailContent(upd);}
   renderStats();
 };
@@ -4270,6 +4284,8 @@ let abBatch='',abSearch='',abStatus='',abHideDone=true,abLogShow='pending';
 const abBusy=new Set();
 let abPick={precall:'',missed:''},abLeft={precall:0,missed:0};   // chosen template per type, and "leads left" in this run
 try{abPick={...abPick,...JSON.parse(localStorage.getItem('abPick')||'{}')};}catch(e){}
+let abAsk={precall:false,missed:true};   // "ask me which template each time" — on for Missed call by default
+try{abAsk={...abAsk,...JSON.parse(localStorage.getItem('abAsk')||'{}')};}catch(e){}
 function abSavePick(){try{localStorage.setItem('abPick',JSON.stringify(abPick));}catch(e){}}
 function abCurrentPick(kind){   // 'auto' or a template id
   const live=abLive(kind);
@@ -4445,13 +4461,37 @@ function abPickBarHtml(){
   const quota=cur?`<label class="ab-quota">Use it for the next
       <input class="filter-input" id="abQuota" type="number" min="1" placeholder="no limit" value="${left||''}" style="width:84px" onchange="window._abQuota(this.value)"/> leads
       ${left>0?`<b class="ab-left">${left} left</b>`:''}</label>`:'';
-  return `<div class="ab-pick-l">Send with:</div>
+  const askBox=`<label class="ab-ask"><input type="checkbox" ${abAsk[abKind]?'checked':''} onchange="window._abAskToggle(this.checked)"/> Ask me which template each time I press ${ki.label}</label>`;
+  return `${askBox}<div class="ab-pick-l">${abAsk[abKind]?'If you stop asking, it sends with:':'Send with:'}</div>
     <div class="ab-rot">${chips}</div>
     ${quota}
     ${cur?`<div class="ab-prev"><span class="ab-prev-l">Will send (preview for Mr Tan)</span>${esc(abBuildMsg(cur.text,{gender:'M',name:'Tan'}))}</div>`
          :`<div class="ab-meta" style="margin-bottom:8px">Takes turns between your templates automatically.</div>`}
     ${live.length<2?`<div class="ab-warn" style="margin-top:8px">Only 1 template is on. Add a 2nd one to start split testing.</div>`:''}`;
 }
+// Pop-up: choose the template for THIS lead, then WhatsApp opens with it ready to send
+window._abChoose=(pid,kind)=>{
+  const p=prospects.find(x=>x.id===pid);if(!p)return;
+  const live=abLive(kind),sends=abAllSends().filter(s=>s.kind===kind);
+  document.getElementById('abChooseModal')?.remove();
+  const ov=document.createElement('div');ov.id='abChooseModal';ov.className='modal-bg';
+  ov.onclick=()=>ov.remove();
+  ov.innerHTML=`<div class="modal ab-choose" style="max-width:460px" onclick="event.stopPropagation()">
+    <h2 style="margin-bottom:2px">${abKindInfo(kind).label} — pick a template</h2>
+    <div class="ab-meta" style="margin-bottom:10px">For ${esc(p.preferredName||p.name||'this lead')}. Tap one and WhatsApp opens, ready to send.</div>
+    ${live.map(v=>`<button class="ab-choose-opt v${abIdx(v.letter)}" onclick="window._abChosen('${pid}','${kind}','${v.id}')">
+      <div class="ab-choose-h"><b>Template ${v.letter}${v.nick?' · '+esc(v.nick):''}</b><span>${sends.filter(s=>s.vid===v.id).length} sent</span></div>
+      <div class="ab-choose-t">${esc(abBuildMsg(v.text,p))}</div></button>`).join('')}
+    <div class="ab-choose-f"><a onclick="window._abAskOff('${kind}')">Stop asking — use the template I pick on the Split Test bar</a><a onclick="document.getElementById('abChooseModal').remove()">Cancel</a></div>
+  </div>`;
+  document.body.appendChild(ov);
+};
+window._abChosen=(pid,kind,vid)=>{
+  document.getElementById('abChooseModal')?.remove();
+  abSendCore(pid,kind,vid);          // runs on this tap, so WhatsApp isn't blocked
+};
+window._abAskOff=kind=>{abAsk[kind]=false;try{localStorage.setItem('abAsk',JSON.stringify(abAsk));}catch(e){}document.getElementById('abChooseModal')?.remove();abUpdatePickBar();toast('OK — it will use the template picked on the Split Test bar.');};
+window._abAskToggle=on=>{abAsk[abKind]=!!on;try{localStorage.setItem('abAsk',JSON.stringify(abAsk));}catch(e){}abUpdatePickBar();};
 function abUpdatePickBar(){const el=document.getElementById('abPickBar');if(el)el.innerHTML=abPickBarHtml();}
 window._abPickV=id=>{abPick[abKind]=id;abSavePick();abUpdatePickBar();};
 window._abQuota=v=>{abLeft[abKind]=Math.max(0,parseInt(v)||0);abUpdatePickBar();};
@@ -4499,7 +4539,7 @@ window._abNext=()=>{
 };
 // Shared by the Split Test tab AND the Pre-call / Missed buttons inside a batch.
 // Returns true if it handled the send (so the caller must not send anything else).
-function abSendCore(pid,kind){
+function abSendCore(pid,kind,forceVid){
   if(abBusy.has(pid))return true;
   const p=prospects.find(x=>x.id===pid);if(!p)return true;
   const n=abPhone(p.phone);
@@ -4515,14 +4555,14 @@ function abSendCore(pid,kind){
     toast(`Already counted (${abKindInfo(kind).label} · Template ${tv.letter}). WhatsApp opened again — not counted twice.`,5000);
     return true;
   }
-  const v=abPickVariant(kind);
+  const v=(forceVid&&abLive(kind).find(x=>x.id===forceVid))||abPickVariant(kind);
   if(!v)return false;
   if(!waMissingOk(v.text,p))return true;     // nothing opened, nothing counted
   const msg=abBuildMsg(v.text,p);
   // open WhatsApp straight away (must happen on the click, or the browser blocks it)
   window.open(`https://wa.me/${n}?text=${encodeURIComponent(msg)}`,'_blank');
   abBusy.add(pid);
-  if(abLeft[kind]>0&&abCurrentPick(kind)!=='auto'){
+  if(!forceVid&&abLeft[kind]>0&&abCurrentPick(kind)!=='auto'){
     abLeft[kind]--;
     if(abLeft[kind]===0)setTimeout(()=>{toast(`✅ That's your batch of Template ${v.letter}! Pick the next template.`,6000);},700);
   }

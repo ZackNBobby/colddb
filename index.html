@@ -2301,6 +2301,11 @@ window._waQuickOpen=async(pid,type)=>{
   const tpl=lookupTemplate(getBatchType(p.batch),type);
   if(!tpl){toast('No template set — click 💬 to add one.');return;}
   if(!waMissingOk(tpl,p))return;
+  // Tell you WHY it used the default template, so it never feels like the split test was ignored
+  if(type==='missed'||type==='precall'){
+    const ek=getBatchType(p.batch)==='ekko',lbl=type==='missed'?'Missed call':'Pre-call';
+    setTimeout(()=>toast(ek?`Used your default ${lbl} template — no ${lbl} templates are switched on in the Split Test tab (check each one is Active).`:`Used your default ${lbl} template — Split Test templates only work inside Ekko batches.`,7000),500);
+  }
   const extra={};
   if((type==='reinforce'||type==='remind'||type==='appt')&&p.appointmentDate){
     extra.date=fmtShortDate(p.appointmentDate);

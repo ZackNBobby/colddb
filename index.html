@@ -734,6 +734,8 @@
     .ab-ok{font-size:12px;font-weight:700;color:#4ade80;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.25);border-radius:10px;padding:8px 12px;margin-bottom:10px;}
     .ab-big.ab-early{font-size:22px;opacity:.55;}
     .ab-early-note{font-size:11px;color:#fbbf24;background:rgba(251,191,36,.08);border-radius:8px;padding:6px 10px;margin:6px 0;line-height:1.5;}
+    .ab-bb-sum{display:none;}
+    .ab-bb-body{display:flex;align-items:center;gap:14px;flex-wrap:wrap;width:100%;}
     .ab-pick-l{font-size:12px;color:var(--dim);font-weight:700;margin-bottom:6px;}
     .ab-pickchip{cursor:pointer;opacity:.5;font-family:'Inter',sans-serif;}
     .ab-pickchip:hover{opacity:.85;}
@@ -827,20 +829,28 @@
       /* top bar: tidy two rows, buttons wrap instead of falling off the edge */
       .topbar{padding:6px 10px;gap:4px;}
       .topbar-right{flex-wrap:wrap;justify-content:flex-start;width:100%;gap:5px;}
-      .topbar-right .btn{padding:7px 11px;font-size:12px;}
+      .topbar-right .btn{padding:6px 8px;font-size:11px;}
       .nav-tab{padding:7px 11px;font-size:12px;}
       /* "Sending with" bar: stacked and short */
-      .ab-bb{flex-direction:column;align-items:stretch;gap:6px;padding:8px 10px;}
+      .ab-bb{flex-direction:column;align-items:stretch;gap:0;padding:0;}
+      .ab-bb-sum{display:flex;align-items:center;gap:6px;padding:7px 12px;font-size:12px;color:var(--text);cursor:pointer;white-space:nowrap;overflow:hidden;}
+      .ab-bb-sum b{color:var(--gold);}
+      .ab-bb-caret{margin-left:auto;color:var(--dim);}
+      .ab-bb-body{display:none;flex-direction:column;align-items:stretch;gap:6px;padding:4px 12px 10px;}
+      .ab-bb.open .ab-bb-body{display:flex;}
+      .ab-bb-t{display:none;}
       .ab-bb-item{flex-wrap:wrap;gap:6px;}
       .ab-bb .ab-meta{font-size:10px;}
       #abBatchBar select{max-width:100%;}
       /* filters: two per row */
       .filter-input,.filter-select{min-height:38px;font-size:14px;}
-      #statsRow{flex-wrap:wrap !important;gap:5px;padding:8px 10px !important;overflow:visible !important;}
-      #statsRow .stat-chip{padding:6px 10px;font-size:12px;}
-      .funnel-strip{justify-content:flex-start;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;}
+      #statsRow{flex-wrap:nowrap !important;gap:5px;padding:6px 10px !important;overflow-x:auto !important;scrollbar-width:none;}
+      #statsRow::-webkit-scrollbar{display:none;}
+      #statsRow .stat-chip{padding:5px 9px;font-size:11px;flex:0 0 auto;}
+      .funnel-strip{display:none !important;}   /* the status chips above already show the counts; more room for leads */
       .fs-item{min-width:92px;scroll-snap-align:start;}
-      .filter-input,.filter-select{flex:1 1 130px;min-width:0;}
+      .filter-input,.filter-select{flex:1 1 30%;min-width:0;min-height:34px;font-size:13px;padding-top:4px;padding-bottom:4px;}
+      #searchInput,.filter-input[type=text],.filter-input[type=search]{flex:1 1 100%;}
       /* home page: compact */
       #dashView,.dash-wrap{padding-left:12px !important;padding-right:12px !important;}
       .dash-toggle{display:flex;width:100%;}
@@ -4714,8 +4724,13 @@ function abRenderBatchBar(){
         <option value="auto" ${sel==='auto'?'selected':''}>🔄 Auto-rotate</option>
       </select>${left>0&&sel!=='auto'?`<b class="ab-left">${left} left</b>`:''}</div>`;
   };
-  el.innerHTML=`<div class="ab-bb"><span class="ab-bb-t">🧪 Sending with</span>${part('precall')}${part('missed')}<button class="btn btn-ghost" onclick="window._goAb()">Open Split Test →</button></div>`;
+  // one-line summary for phones: "🧪 Missed: Template B  ▾" — tap to open the controls
+  const sumOf=k=>{const live=abLive(k);if(!live.length)return'';const sel=abCurrentPick(k),v=live.find(x=>x.id===sel);return `${abKindInfo(k).icon} ${abKindInfo(k).label}: <b>${sel==='auto'?'Auto':v?'Template '+v.letter:'—'}</b>`;};
+  const sum=[sumOf('precall'),sumOf('missed')].filter(Boolean).join(' &nbsp;·&nbsp; ')||'no split-test templates';
+  el.innerHTML=`<div class="ab-bb ${abBbOpen?'open':''}"><div class="ab-bb-sum" onclick="window._abBbToggle()">🧪 ${sum} <span class="ab-bb-caret">${abBbOpen?'▴':'▾'}</span></div><div class="ab-bb-body"><span class="ab-bb-t">🧪 Sending with</span>${part('precall')}${part('missed')}<button class="btn btn-ghost" onclick="window._goAb()">Open Split Test →</button></div></div>`;
 }
+let abBbOpen=false;
+window._abBbToggle=()=>{abBbOpen=!abBbOpen;abRenderBatchBar();};
 window._abPickFor=(k,v)=>{abPick[k]=v;abSavePick();abRenderBatchBar();};
 const abShortDate=iso=>{const d=new Date(iso);return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});};
 const abLocalDate=iso=>new Date(iso).toLocaleDateString('en-CA');

@@ -736,6 +736,13 @@
     .ab-early-note{font-size:11px;color:#fbbf24;background:rgba(251,191,36,.08);border-radius:8px;padding:6px 10px;margin:6px 0;line-height:1.5;}
     .ab-bb-sum{display:none;}
     .ab-bb-body{display:flex;align-items:center;gap:14px;flex-wrap:wrap;width:100%;}
+    .ab-who{margin-top:8px;}
+    .ab-who-list{display:flex;flex-direction:column;gap:5px;margin-top:8px;}
+    .ab-who-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border:1px solid var(--border);border-radius:9px;background:rgba(255,255,255,.03);cursor:pointer;font-size:12px;}
+    .ab-who-row:hover{background:rgba(255,255,255,.08);}
+    .ab-who-n{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .ab-who-o{color:#4ade80;white-space:nowrap;font-size:11px;}
+    .ab-who-d{color:var(--dim);font-size:10px;white-space:nowrap;}
     .ab-pick-l{font-size:12px;color:var(--dim);font-weight:700;margin-bottom:6px;}
     .ab-pickchip{cursor:pointer;opacity:.5;font-family:'Inter',sans-serif;}
     .ab-pickchip:hover{opacity:.85;}
@@ -4481,7 +4488,10 @@ function abStats(kind,metric){
     const mine=sends.filter(s=>s.vid===v.id);
     const done=mine.filter(s=>abOut(s)!=='pending');
     const win=done.filter(s=>good.includes(s.outcome)).length;
-    return{v,vid:v.id,letter:v.letter,sent:mine.length,pending:mine.length-done.length,n:done.length,s:win,rate:done.length?win/done.length:0,ci:abWilson(win,done.length)};
+    const winners=mine.filter(s=>good.includes(s.outcome)).sort((a,b)=>(b.sentAt||'').localeCompare(a.sentAt||''));
+    return{v,vid:v.id,letter:v.letter,sent:mine.length,pending:mine.length-done.length,n:done.length,s:win,rate:done.length?win/done.length:0,ci:abWilson(win,done.length),winners,
+      // what you asked for: responded ÷ everything you SENT (people with no result logged yet count as 'no response so far')
+      sentRate:mine.length?win/mine.length:0,sentCi:abWilson(win,mine.length)};
   }).filter(r=>r.sent>0||(r.v.active&&r.v.text.trim()));
   const arms=rows.filter(r=>r.n>0);
   if(arms.length>=2){const pb=abProbBest(arms.map(r=>({s:r.s,n:r.n})));arms.forEach((r,i)=>r.pBest=pb[i]);}
@@ -4975,7 +4985,7 @@ function abScoreHtml(){
   const ki=abKindInfo(abKind);
   const verdict=abVerdict(rows);
   const sorted=[...rows].sort((a,b)=>(b.pBest??-1)-(a.pBest??-1)||b.rate-a.rate);
-  const scale=Math.min(1,Math.max(0.2,Math.ceil(Math.max(0,...rows.map(r=>r.ci[1]))*10)/10));
+  const scale=Math.min(1,Math.max(0.2,Math.ceil(Math.max(0,...rows.map(r=>r.sentCi[1]))*10)/10));
   const winnerId=verdict.winner;
   const cards=sorted.map((r,i)=>{
     const v=r.v;
@@ -4984,12 +4994,17 @@ function abScoreHtml(){
       <div class="ab-card-h">
         <span class="ab-letter">${v.letter}</span>
         <div class="ab-grow"><b>${esc(v.nick||'Template '+v.letter)}</b>
-          <div class="ab-meta">${r.sent} sent · ${r.n} with results${r.pending?` · ${r.pending} waiting`:''}${v.active?'':' · paused'}</div></div>
-        <div class="ab-big ${r.n&&r.n<10?'ab-early':''}" ${r.n&&r.n<10?'title="Too few results to trust this number yet"':''}>${r.n?(r.n<10?`${r.s}/${r.n}`:pct(r.rate)+'%'):'—'}</div>
+          <div class="ab-meta">${r.sent} sent · ${r.s} ${abMetric==='booked'?'booked':'responded'}${v.active?'':' · hidden'}</div></div>
+        <div class="ab-big">${r.sent?pct(r.sentRate)+'%':'—'}</div>
       </div>
-      ${r.n?`<div class="ab-bar"><div class="ab-ci" style="left:${r.ci[0]/scale*100}%;width:${(r.ci[1]-r.ci[0])/scale*100}%"></div><div class="ab-fill" style="width:${r.rate/scale*100}%"></div></div>
-      ${r.n<10?`<div class="ab-early-note">⚠️ Too early to trust — only ${r.n} result${r.n===1?'':'s'} logged${r.pending?`, and ${r.pending} sent message${r.pending===1?' is':'s are'} still waiting. Go to <b>Log results</b> and mark what happened (no reply counts too) to see the real rate`:''}.</div>`:''}
-      <div class="ab-bar-l"><span>${r.s} of ${r.n} ${abMetric==='booked'?'booked':'responded'}</span><span>Likely range: ${pct(r.ci[0])}% – ${pct(r.ci[1])}%</span></div>`:`<div class="ab-meta">No results logged yet.</div>`}
+      ${r.sent?`<div class="ab-bar"><div class="ab-ci" style="left:${r.sentCi[0]/scale*100}%;width:${(r.sentCi[1]-r.sentCi[0])/scale*100}%"></div><div class="ab-fill" style="width:${r.sentRate/scale*100}%"></div></div>
+      <div class="ab-bar-l"><span><b>${r.s} of ${r.sent}</b> sent ${abMetric==='booked'?'booked a meeting':'responded'}</span><span>Likely range: ${pct(r.sentCi[0])}% – ${pct(r.sentCi[1])}%</span></div>
+      ${r.pending?`<div class="ab-early-note">⏳ ${r.pending} of the ${r.sent} sent ${r.pending===1?'has':'have'} no result logged yet, so they count as "no response" for now. Mark them in <b>Log results</b> to keep this accurate.</div>`:''}
+      ${r.sent<30?`<div class="ab-meta" style="margin-top:4px">Only ${r.sent} sent so far — this % will move a lot until you reach about 30.</div>`:''}`:`<div class="ab-meta">Nothing sent with this template yet.</div>`}
+      ${r.winners.length?`<details class="ab-det ab-who"><summary>👥 Who ${abMetric==='booked'?'booked':'responded'} (${r.winners.length})</summary>
+        <div class="ab-who-list">${r.winners.map(w=>{const o=AB_OUTCOMES.find(x=>x.key===w.outcome)||{icon:'💬',label:w.outcome};
+          return `<div class="ab-who-row" onclick="window._statsOpenLead('${w.pid}')"><span class="ab-who-n">${esc(w.pname)}</span><span class="ab-who-o">${o.icon} ${o.label}</span><span class="ab-who-d">${w.sentAt?fmtShortDate(localISO(new Date(w.sentAt))):''}</span></div>`;}).join('')}</div></details>`
+        :(r.sent?`<div class="ab-meta" style="margin-top:4px">Nobody has responded yet.</div>`:'')}
       ${r.pBest!==undefined?`<div class="ab-pbest">${r.pBest>=0.995?'99%+':pct(r.pBest)+'%'} chance this is the best one</div>`:''}
       <details class="ab-det"><summary>See message</summary><div class="ab-prev">${esc(v.text)}</div></details>
       ${r.n>0?`<button class="btn btn-ghost ab-crown" onclick="window._abCrown('${v.id}')">👑 Make this my main ${ki.label} template</button>`:''}
@@ -5003,7 +5018,7 @@ function abScoreHtml(){
     </div>
     <div class="ab-verdict ${verdict.tone}"><div class="ab-v-i">${verdict.icon}</div><div><div class="ab-v-t">${verdict.title}</div><div class="ab-v-x">${verdict.text}</div></div></div>
     ${cards||`<div class="ab-empty">No templates yet. Add some in ✍️ Templates.</div>`}
-    <p class="ab-hint">Messages still "waiting" are not counted, so they don't unfairly drag a template down. The faded band is the likely range of the true rate.</p>`;
+    <p class="ab-hint">% = people who responded ÷ everyone you sent that template to. The faded band is the likely range of the true rate. Tap "Who responded" to see the names, and tap a name to open the lead.</p>`;
 }
 window._abCrown=async id=>{
   const v=abVariants.find(x=>x.id===id);if(!v)return;
@@ -5049,6 +5064,6 @@ window._abCalc=()=>{
 };
 
 </script>
-<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 1 Dec 2026, 10:05pm</div>
+<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 2 Dec 2026, 4:00pm</div>
 </body>
 </html>

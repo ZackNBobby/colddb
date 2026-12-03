@@ -3727,7 +3727,7 @@ window._saveMetCapture=async(id)=>{
 let _lastPhoneTap={id:'',t:0};
 window._phoneTap=id=>{
   const now=Date.now();
-  if(_lastPhoneTap.id===id&&now-_lastPhoneTap.t<5000)return;   // double-tap protection: one call, one count
+  if(_lastPhoneTap.id===id&&now-_lastPhoneTap.t<60000)return;   // double-tap protection: taps within 1 minute = one call, one count
   _lastPhoneTap={id,t:now};
   const p=prospects.find(x=>x.id===id);if(!p||!p.phone)return;
   window._addCall(id);
@@ -5158,6 +5158,6 @@ window._abCalc=()=>{
 };
 
 </script>
-<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 3 Dec 2026, 7:20pm</div>
+<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 3 Dec 2026, 7:30pm</div>
 </body>
 </html>

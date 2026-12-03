@@ -2674,7 +2674,7 @@ function _statsRange(start,end){
   const calledInPeriod=prospects.filter(p=>p.lastCalledDate&&p.lastCalledDate>=start&&p.lastCalledDate<=end);
   // Meetings that fall in this period (by meeting date) — a separate "calendar" view
   const apptProspects=prospects.filter(p=>p.appointmentDate&&p.appointmentDate>=start&&p.appointmentDate<=end);
-  const contactedP=calledInPeriod.filter(p=>p.pickedUp||p.contacted);
+  const contactedP=calledInPeriod.filter(p=>p.contacted);
   const apptSetP=calledInPeriod.filter(p=>p.meetingSet);
   const metP=calledInPeriod.filter(p=>p.met);
   const convP=calledInPeriod.filter(p=>p.purchased);
@@ -2753,7 +2753,7 @@ function renderStatsView(){
     const list=s[cur[2]];
     // by-batch scoreboard
     const bb={};
-    s.calledProspects.forEach(p=>{const k=p.batch||'No batch';const r=bb[k]=bb[k]||{c:0,ct:0,a:0,m:0,v:0};r.c++;if(p.pickedUp||p.contacted)r.ct++;if(p.meetingSet)r.a++;if(p.met)r.m++;if(p.purchased)r.v++;});
+    s.calledProspects.forEach(p=>{const k=p.batch||'No batch';const r=bb[k]=bb[k]||{c:0,ct:0,a:0,m:0,v:0};r.c++;if(p.contacted)r.ct++;if(p.meetingSet)r.a++;if(p.met)r.m++;if(p.purchased)r.v++;});
     const bKeys=Object.keys(bb).sort();
     const bbHtml=bKeys.length?`<div class="cl-bb"><div class="cl-bb-h"><span>Batch</span><span>Called</span><span>Contacted</span><span>Appt</span><span>Met</span><span>Conv.</span></div>${bKeys.map(k=>`<div class="cl-bb-r"><span>${esc(k)}</span><b style="color:#60a5fa">${bb[k].c}</b><b style="color:#2dd4bf">${bb[k].ct||'–'}</b><b style="color:#c084fc">${bb[k].a||'–'}</b><b style="color:#fbbf24">${bb[k].m||'–'}</b><b style="color:#4ade80">${bb[k].v||'–'}</b></div>`).join('')}</div>`:'';
     const tabsHtml=`<div class="cl-tabs">${STEPS.map(st=>`<button class="cl-tab ${st[0]===cur[0]?'on':''}" style="--tc:${st[3]}" onclick="window._statsTab('${listId}','${st[0]}')">${st[1]} <b>${s[st[2]].length}</b></button>`).join('')}</div>`;
@@ -2762,7 +2762,7 @@ function renderStatsView(){
     const isMeet=cur[0]==='meetings';
     const groups=Object.keys(byBatch).sort().map(bn=>{
       const rows=byBatch[bn].sort((a,b)=>isMeet?(a.appointmentDate||'').localeCompare(b.appointmentDate||''):((b.lastCalledDate||'').localeCompare(a.lastCalledDate||'')||(a.name||'').localeCompare(b.name||''))).map(p=>{
-        const steps=[(p.pickedUp||p.contacted)?'Contacted':'',p.meetingSet?'Appt':'',p.met?'Met':'',p.purchased?'Converted':''].filter(Boolean);
+        const steps=[p.contacted?'Contacted':'',p.meetingSet?'Appt':'',p.met?'Met':'',p.purchased?'Converted':''].filter(Boolean);
         const appt=p.appointmentDate?`<span class="cl-appt">📅 ${fmtShortDate(p.appointmentDate)}${p.appointmentTime?' @ '+esc(p.appointmentTime):''}</span>`:'';
         const nameCell=`<span class="cl-name" title="Open this lead" onclick="window._statsOpenLead('${p.id}')">${esc(p.preferredName||p.name||'—')}</span>`;
         const stepCell=`<span class="cl-steps">${steps.length?steps.map(x=>`<i>${x}</i>`).join(''):'<em>no ticks yet</em>'}</span>`;
@@ -5118,6 +5118,6 @@ window._abCalc=()=>{
 };
 
 </script>
-<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 3 Dec 2026, 6:45pm</div>
+<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 3 Dec 2026, 6:30pm</div>
 </body>
 </html>

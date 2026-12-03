@@ -2224,6 +2224,8 @@ window._confirmAppt=async(pid,type)=>{
     appointmentDate:apptDate,appointmentTime:apptTime,appointmentLocation:location,
     status:'Meeting Set',meetingSet:true,lastCalledDate:(prospects.find(x=>x.id===pid)?.lastCalledDate)||today()
   },true);
+  // Setting an appointment means you reached them: also tick Called + Contacted + Appt Set, on screen right away
+  await window._flag(pid,'meetingSet',true);
   // Patch table row
   const row=document.querySelector(`tr[data-id="${pid}"]`);
   if(row){
@@ -3502,7 +3504,7 @@ function renderList(){
         </div>
       </td>
       <td>
-        <a class="call-link" href="${p.phone?'tel:+65'+(p.phone.replace(/\D/g,'')):'#'}" onclick="event.stopPropagation()" title="Tap to call">${esc(p.phone||'—')}</a>
+        <a class="call-link" href="${p.phone?'tel:+65'+(p.phone.replace(/\D/g,'')):'#'}" onclick="event.stopPropagation();window._phoneTap('${p.id}')" title="Tap to call">${esc(p.phone||'—')}</a>
         ${p.phone?`<div class="wa-quick-btns">
           ${getBatchType(p.batch)==='ekko'?`<span class="wa-quick precall" onclick="event.stopPropagation();window._waQuickOpen('${p.id}','precall')" title="Send pre-call warm-up message">📢 Pre-call</span>`:''}
           ${p.appointmentDate?`<span class="wa-quick reinforce" onclick="event.stopPropagation();window._waQuickOpen('${p.id}','reinforce')" title="Send reinforce message">🔁 Reinforce</span>`:`<span class="wa-quick missed" onclick="event.stopPropagation();window._waQuickOpen('${p.id}','missed')" title="Send missed call message">📵 Missed</span>`}
@@ -3662,6 +3664,15 @@ window._saveMetCapture=async(id)=>{
   await updateProspect(id,upd,false);
 };
 
+// Tapping the phone number = you are calling: tick "Called" straight away (the call itself still opens as normal)
+let _lastPhoneTap={id:'',t:0};
+window._phoneTap=id=>{
+  const now=Date.now();
+  if(_lastPhoneTap.id===id&&now-_lastPhoneTap.t<5000)return;   // double-tap protection: one call, one count
+  _lastPhoneTap={id,t:now};
+  const p=prospects.find(x=>x.id===id);if(!p||!p.phone)return;
+  window._addCall(id);
+};
 window._addCall=async id=>{
   const p=prospects.find(x=>x.id===id);if(!p)return;
   const c=(p.calledCount||0)+1;
@@ -3669,7 +3680,7 @@ window._addCall=async id=>{
   await updateProspect(id,{calledCount:c,lastCalledDate:p.lastCalledDate||td,status:p.status==='New'?'Called':p.status},true);
   const row=document.querySelector(`tr[data-id="${id}"]`);
   if(row){
-    row.querySelector('.call-count').textContent=`${c}x`;
+    const cc=row.querySelector('.call-count');if(cc)cc.textContent=`${c}x`;
     const lc=row.querySelector('.last-called');if(lc&&(p.lastCalledDate||td)===td)lc.textContent='Today';
   }
   // Pressing the call button also ticks the "Called" checkbox for you
@@ -5070,6 +5081,6 @@ window._abCalc=()=>{
 };
 
 </script>
-<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 3 Dec 2026, 6:10pm</div>
+<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 3 Dec 2026, 6:25pm</div>
 </body>
 </html>

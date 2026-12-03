@@ -289,6 +289,14 @@
     .prospect-table th:nth-child(14){width:27px;text-align:center;}
     .prospect-table th:nth-child(15){width:27px;text-align:center;}
     .prospect-table th:nth-child(16){width:27px;text-align:center;}
+    .fc-cell{line-height:1.25;}
+    .recall-log{margin:6px 0 10px;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:rgba(255,255,255,.02);}
+    .recall-h{font-size:10px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-bottom:4px;}
+    .recall-row{font-size:12px;color:var(--text);display:flex;align-items:center;gap:6px;padding:2px 0;}
+    .recall-row b{color:#fbbf24;min-width:26px;}
+    .recall-x{margin-left:auto;background:none;border:1px solid rgba(239,68,68,.3);color:#f87171;border-radius:6px;font-size:10px;padding:1px 6px;cursor:pointer;}
+    .fc-re{display:block;font-size:10px;color:var(--muted);white-space:nowrap;}
+    .fc-re b{color:#fbbf24;font-weight:700;}
     .fc-date{font-size:11px;font-weight:700;color:#60a5fa;white-space:nowrap;}
     .prospect-table td:nth-child(11){text-align:center;}
     .prospect-table td:nth-child(12){text-align:center;}
@@ -1972,6 +1980,13 @@ function calcAge(dob){
 function localISO(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
 function today(){return localISO(new Date());}
 function daysSince(d){if(!d)return 'Never';if(d===today())return 'Today';const n=Math.round((new Date(today())-new Date(d))/86400000);return n===1?'Yesterday':`${n}d ago`;}
+function ordinal(n){return n+(n%100>=11&&n%100<=13?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'));}
+// Date of the first call, then one small line for each re-call (2nd, 3rd, ...)
+function fcCellHtml(p){
+  const first=p.lastCalledDate?`<span class="fc-date">${fmtShortDate(p.lastCalledDate)}</span>`:`<span class="fc-date" style="color:var(--muted)">—</span>`;
+  const re=(p.recalls||[]).map((r,i)=>`<span class="fc-re" title="${ordinal(i+2)} call${r.t?' at '+esc(r.t):''}"><b>${ordinal(i+2)}</b> ${fmtShortDate(r.d)}</span>`).join('');
+  return first+re;
+}
 function fmtShortDate(d){if(!d)return'—';const[,m,day]=d.split('-');const mo=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return`${parseInt(day,10)} ${mo[parseInt(m,10)-1]}`;}
 function fuClass(d){if(!d)return '';const t=today();return d<t?'fu-overdue':d===t?'fu-today':'';}
 function needsFollowUp(p){return p.status==='Met'&&!p.purchased&&p.status!=='Cancelled'&&p.status!=='Cold';}
@@ -3566,7 +3581,7 @@ function renderList(){
       <td onclick="event.stopPropagation();window._quickStatus('${p.id}',event)">
         <span class="status-badge ${statusCls(p.status)}">${esc(p.status||'New')}</span>
       </td>
-      <td class="fc-cell">${p.lastCalledDate?`<span class="fc-date">${fmtShortDate(p.lastCalledDate)}</span>`:`<span class="fc-date" style="color:var(--muted)">—</span>`}</td>
+      <td class="fc-cell">${fcCellHtml(p)}</td>
       <td class="fu-cell" onclick="event.stopPropagation();window._quickFU('${p.id}',this)">${followUpCell}</td>
       <td class="appt-cell" onclick="event.stopPropagation();window._apptModal('${p.id}')">${apptCell}</td>
       <td onclick="event.stopPropagation()"><label class="tgl tgl-blue" title="Called"><input type="checkbox" ${p.pickedUp?'checked':''} onchange="window._flag('${p.id}','pickedUp',this.checked)"/><span class="tgl-box"></span></label></td>
@@ -3630,7 +3645,7 @@ window._flag=async(id,field,val)=>{
       const tds=row.querySelectorAll('td');
       const setChk=(tdIdx,f)=>{const inp=tds[tdIdx]?.querySelector('.tgl input');if(inp)inp.checked=!!p2[f];};
       setChk(10,'pickedUp');setChk(11,'contacted');setChk(12,'meetingSet');setChk(13,'met');setChk(14,'purchased');setChk(15,'referral');
-      const fcc=row.querySelector('.fc-date');if(fcc&&p2.lastCalledDate){fcc.textContent=fmtShortDate(p2.lastCalledDate);fcc.style.color='';}
+      const fcc=row.querySelector('.fc-cell');if(fcc&&p2.lastCalledDate)fcc.innerHTML=fcCellHtml(p2);
       // Show/hide Smart+Blur buttons based on met state
       const typeBtns=row.querySelector('.type-btns');
       if(typeBtns)typeBtns.style.display=p2.met?'flex':'none';
@@ -3717,16 +3732,29 @@ window._phoneTap=id=>{
   const p=prospects.find(x=>x.id===id);if(!p||!p.phone)return;
   window._addCall(id);
 };
+window._removeRecall=async(id,i)=>{
+  const p=prospects.find(x=>x.id===id);if(!p)return;
+  const recalls=(p.recalls||[]).filter((_,k)=>k!==i);
+  await updateProspect(id,{recalls,calledCount:Math.max(1,(p.calledCount||1)-1)},true);
+  const p2=prospects.find(x=>x.id===id)||p;
+  const row=document.querySelector(`tr[data-id="${id}"]`);
+  const fc=row&&row.querySelector('.fc-cell');if(fc)fc.innerHTML=fcCellHtml(p2);
+  const cc=row&&row.querySelector('.call-count');if(cc)cc.textContent=`${p2.calledCount}x`;
+  if(selectedId===id)renderDetailContent(p2);
+};
 window._addCall=async id=>{
   const p=prospects.find(x=>x.id===id);if(!p)return;
   const c=(p.calledCount||0)+1;
   const td=today();
-  await updateProspect(id,{calledCount:c,lastCalledDate:p.lastCalledDate||td,status:p.status==='New'?'Called':p.status},true);
+  // A call after the first one goes in the re-call log (2nd, 3rd, ...)
+  const nowT=new Date();const tm=String(nowT.getHours()).padStart(2,'0')+':'+String(nowT.getMinutes()).padStart(2,'0');
+  const recalls=(p.calledCount||0)>=1?[...(p.recalls||[]),{d:td,t:tm}]:(p.recalls||[]);
+  await updateProspect(id,{calledCount:c,lastCalledDate:p.lastCalledDate||td,recalls,status:p.status==='New'?'Called':p.status},true);
   const row=document.querySelector(`tr[data-id="${id}"]`);
   if(row){
     const cc=row.querySelector('.call-count');if(cc)cc.textContent=`${c}x`;
     const lc=row.querySelector('.last-called');if(lc&&(p.lastCalledDate||td)===td)lc.textContent='Today';
-    const fcd=row.querySelector('.fc-date');if(fcd){fcd.textContent=fmtShortDate(p.lastCalledDate||td);fcd.style.color='';}
+    const fcd=row.querySelector('.fc-cell');if(fcd)fcd.innerHTML=fcCellHtml({...p,lastCalledDate:p.lastCalledDate||td,recalls});
   }
   // Pressing the call button also ticks the "Called" checkbox for you
   if(!p.pickedUp)await window._flag(id,'pickedUp',true);
@@ -3835,6 +3863,10 @@ function renderDetailContent(p){
     <div class="d-section">
       <div class="d-section-title">Status &amp; Tracking</div>
       <div class="field-row"><div class="fg"><label>Status</label><select id="d_status">${STATUSES.map(s=>`<option value="${s}" ${p.status===s?'selected':''}>${s}</option>`).join('')}</select></div><div class="fg"><label>Times Called</label><input id="d_called" type="number" min="0" value="${p.calledCount||0}"/></div></div>
+      <div class="recall-log"><div class="recall-h">📞 Call log</div>
+        <div class="recall-row"><b>1st</b> ${p.lastCalledDate?fmtShortDate(p.lastCalledDate):'not called yet'}</div>
+        ${(p.recalls||[]).map((r,i)=>`<div class="recall-row"><b>${ordinal(i+2)}</b> ${fmtShortDate(r.d)}${r.t?' · '+esc(r.t):''}<button class="recall-x" title="Remove this call" onclick="window._removeRecall('${p.id}',${i})">✕</button></div>`).join('')}
+      </div>
       <div class="check-row">
         <label class="check-label"><input type="checkbox" id="d_pickedup" ${p.pickedUp?'checked':''}/> <span style="color:#60a5fa">Called</span></label>
         <label class="check-label"><input type="checkbox" id="d_contacted" ${p.contacted?'checked':''}/> <span style="color:#2dd4bf">Contacted</span></label>
@@ -4192,7 +4224,7 @@ function mapCSVRow(headers,row,batch,rowIndex=0){
 function normPhone(s){return String(s||'').replace(/\D/g,'');}
 // Re-importing the same batch should update existing leads (matched by phone),
 // not duplicate them — and must never clobber work already tracked in the app.
-const IMPORT_PRESERVE=['status','calledCount','lastCalledDate','pickedUp','contacted','meetingSet','met','purchased',
+const IMPORT_PRESERVE=['status','calledCount','lastCalledDate','recalls','pickedUp','contacted','meetingSet','met','purchased',
   'referral','referredBy','followUpDate','followUpTime','followUpHistory','appointmentDate','appointmentTime',
   'appointmentLocation','googleApptEventId','googleTaskId','savings'];
 window._confirmImport=async()=>{
@@ -5126,6 +5158,6 @@ window._abCalc=()=>{
 };
 
 </script>
-<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 3 Dec 2026, 7:05pm</div>
+<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 3 Dec 2026, 7:20pm</div>
 </body>
 </html>

@@ -743,6 +743,8 @@
     .ab-who-n{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
     .ab-who-o{color:#4ade80;white-space:nowrap;font-size:11px;}
     .ab-who-d{color:var(--dim);font-size:10px;white-space:nowrap;}
+    .stats-quiet{font-size:11px;color:var(--dim);background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:10px;padding:8px 12px;margin-top:10px;line-height:1.6;}
+    .stats-quiet b{color:var(--text);}
     .ab-pick-l{font-size:12px;color:var(--dim);font-weight:700;margin-bottom:6px;}
     .ab-pickchip{cursor:pointer;opacity:.5;font-family:'Inter',sans-serif;}
     .ab-pickchip:hover{opacity:.85;}
@@ -2655,7 +2657,7 @@ function showDashboard(){
 let _statsOpenLists=new Set();   // which 'Who I called' lists are open (kept open when the page refreshes)
 let _statsTabs={};               // which step tab (Called / Appt…) is showing per period
 let _statsLastRemoved=null;      // for the Undo button
-let _statsMode='week'; // 'week' | 'month'
+let _statsMode='week'; // 'day' | 'week' | 'month'
 let _statsMonthOffset=0; // 0=current month, -1=prev, etc.
 
 function showStats(){
@@ -2731,9 +2733,10 @@ function renderStatsView(){
   const canGoBack=_statsMonthOffset>-navBack,canGoFwd=_statsMonthOffset<0;
 
   const navHtml=`<div class="stats-nav">
+    <button class="stats-mode-btn ${_statsMode==='day'?'active':''}" onclick="window._statsSetMode('day')">Day View</button>
     <button class="stats-mode-btn ${_statsMode==='week'?'active':''}" onclick="window._statsSetMode('week')">Week View</button>
     <button class="stats-mode-btn ${_statsMode==='month'?'active':''}" onclick="window._statsSetMode('month')">Month View</button>
-    ${_statsMode==='week'?`<div class="stats-month-nav">
+    ${_statsMode!=='month'?`<div class="stats-month-nav">
       <button class="stats-arrow" onclick="window._statsNav(-1)" ${!canGoBack?'disabled style="opacity:.35;cursor:default"':''}>‹</button>
       <div class="stats-month-lbl">${monthLabel}</div>
       <button class="stats-arrow" onclick="window._statsNav(1)" ${!canGoFwd?'disabled style="opacity:.35;cursor:default"':''}>›</button>
@@ -2848,6 +2851,40 @@ function renderStatsView(){
       `<div style="margin-top:12px;font-size:10px;color:var(--dim);line-height:1.7">
         Numbers = people you called in this period and how far they got (% = of those called). Tap any number to see who.
       </div>`;
+  } else if(_statsMode==='day'){
+    // Every day of the chosen month (newest first). Days with no calls are folded into one line to keep it short.
+    const last=new Date(yr,mo+1,0).getDate();
+    const todayISO=localISO(now);
+    const days=[];
+    for(let d=last;d>=1;d--){
+      const iso=localISO(new Date(yr,mo,d));
+      if(iso>todayISO)continue;                       // no future days
+      days.push({iso,date:new Date(yr,mo,d),s:_statsRange(iso,iso)});
+    }
+    const active=days.filter(x=>x.s.called||x.s.apptProspects.length);
+    const quiet=days.filter(x=>!(x.s.called||x.s.apptProspects.length));
+    const maxC=Math.max(1,...active.map(x=>x.s.called));
+    const mStart=localISO(new Date(yr,mo,1)),mEnd=localISO(new Date(yr,mo+1,0));
+    const mTot=_statsRange(mStart,mEnd);
+    const cards=active.map(x=>{
+      const s=x.s,lid='d-'+x.iso,isToday=x.iso===todayISO;
+      const label=x.date.toLocaleDateString('en-SG',{weekday:'short',day:'numeric',month:'short'});
+      const barW=Math.max((s.called/maxC)*100,s.called>0?5:0);
+      return`<div class="stats-week-card${isToday?' current-week':''}${_statsOpenLists.has('calls-'+lid)?' open':''}">
+        <div class="stats-week-card-hdr">
+          <span class="stats-week-title">${label}</span>
+          ${isToday?`<span class="stats-week-badge">TODAY</span>`:''}
+          <div class="stats-mini-bar-wrap"><div class="stats-mini-bar-fill" style="width:${barW}%"></div></div>
+        </div>
+        ${funnelHtml(s,lid)}
+        ${detailHtml('calls-'+lid,s)}
+      </div>`;
+    }).join('');
+    const quietTxt=quiet.length?`<div class="stats-quiet">😴 No calls on: ${quiet.map(x=>x.date.getDate()).reverse().join(', ')} ${refDate.toLocaleDateString('en-SG',{month:'short'})}</div>`:'';
+    el.innerHTML=navHtml+undoBar+`<div class="dash-section-title" style="margin-bottom:10px">${monthLabel} — Daily Breakdown</div>
+      <div class="stats-quiet" style="margin-bottom:10px"><b>${mTot.called}</b> called · <b>${mTot.contacted}</b> contacted · <b>${mTot.appts}</b> appt set · <b>${mTot.met}</b> met · <b>${mTot.converted}</b> converted — across ${active.length} active day${active.length===1?'':'s'}</div>
+      ${cards?`<div class="stats-cards-grid">${cards}</div>`:`<div class="cl-empty">No calls logged this month yet.</div>`}${quietTxt}
+      <div style="margin-top:12px;font-size:10px;color:var(--dim);line-height:1.7">Each card = people you first called on that day and how far they got. Tap any number to see who.</div>`;
   } else {
     const months=[];
     for(let i=0;i<=maxBack;i++){
@@ -5081,6 +5118,6 @@ window._abCalc=()=>{
 };
 
 </script>
-<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 3 Dec 2026, 6:25pm</div>
+<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 3 Dec 2026, 6:45pm</div>
 </body>
 </html>

@@ -2309,9 +2309,15 @@ function waMissingOk(tpl,p){
   const m=tplMissing(tpl,p);if(!m.length)return true;
   return confirm(`${p.preferredName||p.name||'This lead'} has no ${m.join(' / ')} saved.\n\nThe message would have a blank gap, which can look like spam.\n\nOK = send anyway\nCancel = skip this lead`);
 }
+// "TEO JIAN WEN" → "Teo Jian Wen" (only when the name is ALL CAPS; names you typed properly are left alone)
+function niceName(n){
+  n=(n||'').trim();
+  if(!n||n!==n.toUpperCase()||!/[A-Z]/.test(n))return n;
+  return n.toLowerCase().replace(/(^|[\s\-'’.(])([a-z])/g,(m,a,b)=>a+b.toUpperCase());
+}
 function resolveTemplate(tpl,p,extra={}){
   const sal=getSal(p.gender);
-  const name=p.preferredName||p.name||'';
+  const name=niceName(p.preferredName||p.name||'');
   const lp=leadPolicyBits(p);
   return tpl
     .replace(/\{salutation\}/g,sal)
@@ -5064,6 +5070,6 @@ window._abCalc=()=>{
 };
 
 </script>
-<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 2 Dec 2026, 4:00pm</div>
+<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 3 Dec 2026, 6:10pm</div>
 </body>
 </html>

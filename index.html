@@ -280,20 +280,22 @@
     .prospect-table th:nth-child(5){width:23px;}
     .prospect-table th:nth-child(6){width:170px;}
     .prospect-table th:nth-child(7){width:100px;}
-    .prospect-table th:nth-child(8){width:96px;}
-    .prospect-table th:nth-child(9){width:82px;}
-    .prospect-table th:nth-child(10){width:27px;text-align:center;}
+    .prospect-table th:nth-child(8){width:70px;}
+    .prospect-table th:nth-child(9){width:96px;}
+    .prospect-table th:nth-child(10){width:82px;}
     .prospect-table th:nth-child(11){width:27px;text-align:center;}
     .prospect-table th:nth-child(12){width:27px;text-align:center;}
     .prospect-table th:nth-child(13){width:27px;text-align:center;}
     .prospect-table th:nth-child(14){width:27px;text-align:center;}
     .prospect-table th:nth-child(15){width:27px;text-align:center;}
-    .prospect-table td:nth-child(10){text-align:center;}
+    .prospect-table th:nth-child(16){width:27px;text-align:center;}
+    .fc-date{font-size:11px;font-weight:700;color:#60a5fa;white-space:nowrap;}
     .prospect-table td:nth-child(11){text-align:center;}
     .prospect-table td:nth-child(12){text-align:center;}
     .prospect-table td:nth-child(13){text-align:center;}
     .prospect-table td:nth-child(14){text-align:center;}
     .prospect-table td:nth-child(15){text-align:center;}
+    .prospect-table td:nth-child(16){text-align:center;}
     .prospect-table tbody tr{cursor:pointer;animation:rowIn .25s ease both;position:relative;}
     .prospect-table tbody tr:nth-child(even) td{background:rgba(255,255,255,.015);}
     .prospect-table tbody tr:hover td{background:rgba(240,165,0,.05);}
@@ -897,19 +899,21 @@
       .prospect-table td:nth-child(7){grid-column:5/7;grid-row:1;justify-self:end;}
       .prospect-table td:nth-child(2){grid-column:1/7;grid-row:2;}
       .prospect-table td:nth-child(6){grid-column:1/7;grid-row:3;font-size:11px;}
-      .prospect-table td:nth-child(8){grid-column:1/4;grid-row:4;}
-      .prospect-table td:nth-child(9){grid-column:4/7;grid-row:4;}
+      .prospect-table td:nth-child(8){grid-column:1/3;grid-row:4;}
+      .prospect-table td:nth-child(9){grid-column:3/5;grid-row:4;}
+      .prospect-table td:nth-child(10){grid-column:5/7;grid-row:4;}
       .prospect-table td:nth-child(3),.prospect-table td:nth-child(4),.prospect-table td:nth-child(5){display:none;}
-      .prospect-table td:nth-child(8)::before{content:'Follow-up';}
-      .prospect-table td:nth-child(9)::before{content:'Appointment';}
-      .prospect-table td:nth-child(8)::before,.prospect-table td:nth-child(9)::before{display:block;font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-bottom:1px;}
-      .prospect-table td:nth-child(n+10){grid-row:5;display:flex !important;flex-direction:column;align-items:center;gap:3px;padding:6px 0 0 !important;}
-      .prospect-table td:nth-child(10){grid-column:1/2;}.prospect-table td:nth-child(11){grid-column:2/3;}.prospect-table td:nth-child(12){grid-column:3/4;}
-      .prospect-table td:nth-child(13){grid-column:4/5;}.prospect-table td:nth-child(14){grid-column:5/6;}.prospect-table td:nth-child(15){grid-column:6/7;}
-      .prospect-table td:nth-child(10)::before{content:'📞 Called';}.prospect-table td:nth-child(11)::before{content:'💬 Talked';}
-      .prospect-table td:nth-child(12)::before{content:'📅 Appt';}.prospect-table td:nth-child(13)::before{content:'🤝 Met';}
-      .prospect-table td:nth-child(14)::before{content:'✅ Sold';}.prospect-table td:nth-child(15)::before{content:'⭐ Ref';}
-      .prospect-table td:nth-child(n+10)::before{font-size:9px;font-weight:700;color:var(--dim);white-space:nowrap;}
+      .prospect-table td:nth-child(8)::before{content:'1st call';}
+      .prospect-table td:nth-child(9)::before{content:'Follow-up';}
+      .prospect-table td:nth-child(10)::before{content:'Appointment';}
+      .prospect-table td:nth-child(8)::before,.prospect-table td:nth-child(9)::before,.prospect-table td:nth-child(10)::before{display:block;font-size:9px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);margin-bottom:1px;}
+      .prospect-table td:nth-child(n+11){grid-row:5;display:flex !important;flex-direction:column;align-items:center;gap:3px;padding:6px 0 0 !important;}
+      .prospect-table td:nth-child(11){grid-column:1/2;}.prospect-table td:nth-child(12){grid-column:2/3;}.prospect-table td:nth-child(13){grid-column:3/4;}
+      .prospect-table td:nth-child(14){grid-column:4/5;}.prospect-table td:nth-child(15){grid-column:5/6;}.prospect-table td:nth-child(16){grid-column:6/7;}
+      .prospect-table td:nth-child(11)::before{content:'📞 Called';}.prospect-table td:nth-child(12)::before{content:'💬 Talked';}
+      .prospect-table td:nth-child(13)::before{content:'📅 Appt';}.prospect-table td:nth-child(14)::before{content:'🤝 Met';}
+      .prospect-table td:nth-child(15)::before{content:'✅ Sold';}.prospect-table td:nth-child(16)::before{content:'⭐ Ref';}
+      .prospect-table td:nth-child(n+11)::before{font-size:9px;font-weight:700;color:var(--dim);white-space:nowrap;}
       .tgl-box{width:28px;height:28px;border-radius:8px;}
       .tgl-box::after{width:6px;height:11px;}
       .p-name{font-size:15px;-webkit-line-clamp:2;}
@@ -1071,6 +1075,7 @@
                 <th onclick="window._sort('gender')">G</th>
                 <th onclick="window._togglePolicyFilter()" style="cursor:pointer" title="Click to filter by policy">P</th>
                 <th onclick="window._sort('status')">Stats</th>
+                <th onclick="window._sort('lastCalledDate')" title="Date of your first call">1st Call</th>
                 <th onclick="window._sort('followUpDate')">FUP</th>
                 <th onclick="window._sort('appointmentDate')">Appt</th>
                 <th title="Called / picked up">📞</th>
@@ -3391,7 +3396,7 @@ window._sort=col=>{
   // update header classes
   document.querySelectorAll('.prospect-table th').forEach(th=>{th.classList.remove('sort-asc','sort-desc');});
   const ths=document.querySelectorAll('.prospect-table th');
-  const colMap={name:0,birthYear:2,gender:4,status:6,followUpDate:7,appointmentDate:8};
+  const colMap={name:0,birthYear:2,gender:4,status:6,lastCalledDate:7,followUpDate:8,appointmentDate:9};
   const idx=colMap[col];
   if(idx!==undefined&&ths[idx])ths[idx].classList.add(sortState.dir==='asc'?'sort-asc':'sort-desc');
   renderList();
@@ -3561,6 +3566,7 @@ function renderList(){
       <td onclick="event.stopPropagation();window._quickStatus('${p.id}',event)">
         <span class="status-badge ${statusCls(p.status)}">${esc(p.status||'New')}</span>
       </td>
+      <td class="fc-cell">${p.lastCalledDate?`<span class="fc-date">${fmtShortDate(p.lastCalledDate)}</span>`:`<span class="fc-date" style="color:var(--muted)">—</span>`}</td>
       <td class="fu-cell" onclick="event.stopPropagation();window._quickFU('${p.id}',this)">${followUpCell}</td>
       <td class="appt-cell" onclick="event.stopPropagation();window._apptModal('${p.id}')">${apptCell}</td>
       <td onclick="event.stopPropagation()"><label class="tgl tgl-blue" title="Called"><input type="checkbox" ${p.pickedUp?'checked':''} onchange="window._flag('${p.id}','pickedUp',this.checked)"/><span class="tgl-box"></span></label></td>
@@ -3623,7 +3629,8 @@ window._flag=async(id,field,val)=>{
     if(row){
       const tds=row.querySelectorAll('td');
       const setChk=(tdIdx,f)=>{const inp=tds[tdIdx]?.querySelector('.tgl input');if(inp)inp.checked=!!p2[f];};
-      setChk(9,'pickedUp');setChk(10,'contacted');setChk(11,'meetingSet');setChk(12,'met');setChk(13,'purchased');setChk(14,'referral');
+      setChk(10,'pickedUp');setChk(11,'contacted');setChk(12,'meetingSet');setChk(13,'met');setChk(14,'purchased');setChk(15,'referral');
+      const fcc=row.querySelector('.fc-date');if(fcc&&p2.lastCalledDate){fcc.textContent=fmtShortDate(p2.lastCalledDate);fcc.style.color='';}
       // Show/hide Smart+Blur buttons based on met state
       const typeBtns=row.querySelector('.type-btns');
       if(typeBtns)typeBtns.style.display=p2.met?'flex':'none';
@@ -3631,7 +3638,7 @@ window._flag=async(id,field,val)=>{
       if(pIdx>=0||field==='met'||field==='purchased'){
         const needsFU=p2.status==='Met'&&!p2.purchased;
         const fuc=fuClass(p2.followUpDate);
-        const fuCell=tds[7];
+        const fuCell=row.querySelector(".fu-cell");
         if(fuCell)fuCell.innerHTML=needsFU
           ?`<span class="fu-needed"><span class="fu-pulse"></span><span class="fu-date ${fuc}" style="color:var(--amber)">${p2.followUpDate||'Set date!'}</span></span>`
           :`<span class="fu-date ${fuc}">${p2.followUpDate||'—'}</span>`;
@@ -3719,6 +3726,7 @@ window._addCall=async id=>{
   if(row){
     const cc=row.querySelector('.call-count');if(cc)cc.textContent=`${c}x`;
     const lc=row.querySelector('.last-called');if(lc&&(p.lastCalledDate||td)===td)lc.textContent='Today';
+    const fcd=row.querySelector('.fc-date');if(fcd){fcd.textContent=fmtShortDate(p.lastCalledDate||td);fcd.style.color='';}
   }
   // Pressing the call button also ticks the "Called" checkbox for you
   if(!p.pickedUp)await window._flag(id,'pickedUp',true);
@@ -5118,6 +5126,6 @@ window._abCalc=()=>{
 };
 
 </script>
-<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 3 Dec 2026, 6:30pm</div>
+<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 3 Dec 2026, 7:05pm</div>
 </body>
 </html>

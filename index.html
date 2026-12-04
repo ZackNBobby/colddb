@@ -26,6 +26,10 @@
         radial-gradient(340px circle at var(--sx,50%) var(--sy,50%),rgba(255,190,70,.20),rgba(255,190,70,.08) 50%,transparent 100%);}
     #spotlight.on{opacity:1;}
     @media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){#spotlight{display:none;}}
+    .appt-mode-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+    .appt-mode-btn{padding:10px 8px;border-radius:10px;border:1px solid var(--border);background:rgba(255,255,255,.03);color:var(--dim);font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;}
+    .appt-mode-btn span{font-size:10px;font-weight:500;opacity:.75;}
+    .appt-mode-btn.on{border-color:#c084fc;background:rgba(192,132,252,.14);color:#e9d5ff;box-shadow:0 0 0 1px rgba(192,132,252,.35);}
     .bg-scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
     .orb{position:absolute;border-radius:50%;filter:blur(70px);animation:orbDrift linear infinite;}
     .orb-1{width:600px;height:600px;background:radial-gradient(circle,rgba(240,165,0,.38),rgba(240,130,0,.15) 50%,transparent 70%);top:-100px;left:-80px;animation-duration:28s;}
@@ -2182,19 +2186,34 @@ async function syncApptToGoogleCalendar(prospect,apptDate,apptTime,location){
   }catch(e){console.warn('Appt calendar sync:',e);toast('⚠️ Calendar: '+(e.message||e));}
 }
 
+window._apptMode=(m)=>{
+  document.getElementById('appt_mode').value=m;
+  document.getElementById('apptModePip').classList.toggle('on',m==='pip');
+  document.getElementById('apptModeZoom').classList.toggle('on',m==='zoom');
+  document.getElementById('appt_loc_wrap').style.display=m==='zoom'?'none':'';
+};
 window._apptModal=(pid)=>{
   const p=prospects.find(x=>x.id===pid);if(!p)return;
   const existing=document.getElementById('apptModal');if(existing)existing.remove();
   const btype=getBatchType(p.batch);
   const sal=getSal(p.gender);
-  const displayName=`${sal} ${p.preferredName||p.name}`.trim();
+  const displayName=`${sal} ${niceName(p.preferredName||p.name)}`.trim();
   const hasAppt=!!p.appointmentDate;
+  const apptMode=p.appointmentMode||(p.appointmentLocation==='Zoom'?'zoom':'pip');
   const ov=document.createElement('div');
   ov.className='modal-bg';ov.id='apptModal';
   ov.innerHTML=`<div class="modal" style="max-width:440px" onclick="event.stopPropagation()">
     <h2>📅 ${hasAppt?'Edit':'Set'} Appointment — ${esc(displayName)}</h2>
     ${hasAppt?`<div style="margin-bottom:12px;padding:8px 12px;background:rgba(192,132,252,.08);border:1px solid rgba(192,132,252,.2);border-radius:8px;font-size:12px;color:#c084fc">Current: ${fmtShortDate(p.appointmentDate)}${p.appointmentTime?' at '+p.appointmentTime:''}</div>`:''}
     <div style="display:grid;gap:14px">
+      <div>
+        <label class="field-label">Meeting type</label>
+        <input type="hidden" id="appt_mode" value="${apptMode}"/>
+        <div class="appt-mode-row">
+          <button type="button" class="appt-mode-btn${apptMode==='pip'?' on':''}" id="apptModePip" onclick="window._apptMode('pip')">🏢 PIP<span>In person</span></button>
+          <button type="button" class="appt-mode-btn${apptMode==='zoom'?' on':''}" id="apptModeZoom" onclick="window._apptMode('zoom')">💻 Zoom<span>Online</span></button>
+        </div>
+      </div>
       <div>
         <label class="field-label">Date</label>
         <input class="field-input" id="appt_date" type="date" value="${p.appointmentDate||''}" style="color-scheme:dark"/>
@@ -2203,9 +2222,9 @@ window._apptModal=(pid)=>{
         <label class="field-label">Time</label>
         <input class="field-input" id="appt_time" type="time" value="${p.appointmentTime||''}" style="color-scheme:dark"/>
       </div>
-      <div>
+      <div id="appt_loc_wrap" style="${apptMode==='zoom'?'display:none':''}">
         <label class="field-label">Location</label>
-        <input class="field-input" id="appt_loc" type="text" value="${p.appointmentLocation||'NTUC Trade Union House'}" placeholder="e.g. NTUC Trade Union House, Starbucks..."/>
+        <input class="field-input" id="appt_loc" type="text" value="${(p.appointmentLocation&&p.appointmentLocation!=='Zoom')?esc(p.appointmentLocation):'NTUC Trade Union House'}" placeholder="e.g. NTUC Trade Union House, Starbucks..."/>
       </div>
     </div>
     <div class="modal-footer">
@@ -2244,7 +2263,8 @@ window._clearAppt=async(pid)=>{
 window._confirmAppt=async(pid,type)=>{
   const apptDate=document.getElementById('appt_date').value;
   const apptTime=document.getElementById('appt_time').value;
-  const location=document.getElementById('appt_loc').value.trim()||'NTUC Trade Union House';
+  const mode=document.getElementById('appt_mode').value==='zoom'?'zoom':'pip';
+  const location=mode==='zoom'?'Zoom':(document.getElementById('appt_loc').value.trim()||'NTUC Trade Union House');
   if(!apptDate){toast('Please pick a date');return;}
   if(!apptTime){toast('Please pick a time');return;}
   // Pre-fetch Google token NOW while still in user-gesture context (before window.open blocks it)
@@ -2260,7 +2280,7 @@ window._confirmAppt=async(pid,type)=>{
   const timeFmt=`${h12}:${mm} ${ampm}`;
   // Save to Firestore + update status
   await updateProspect(pid,{
-    appointmentDate:apptDate,appointmentTime:apptTime,appointmentLocation:location,
+    appointmentDate:apptDate,appointmentTime:apptTime,appointmentLocation:location,appointmentMode:mode,
     status:'Meeting Set',meetingSet:true,lastCalledDate:(prospects.find(x=>x.id===pid)?.lastCalledDate)||today()
   },true);
   // Setting an appointment means you reached them: also tick Called + Contacted + Appt Set, on screen right away
@@ -2274,7 +2294,7 @@ window._confirmAppt=async(pid,type)=>{
   }
   if(selectedId===pid){const p2=prospects.find(x=>x.id===pid);if(p2)renderDetailContent(p2);}
   // Send WhatsApp
-  const tpl=lookupTemplate(type,'appt');
+  const tpl=mode==='zoom'?(lookupTemplate(type,'appt_zoom')||DEFAULT_ZOOM_APPT):lookupTemplate(type,'appt');
   if(tpl){
     const msg=resolveTemplate(tpl,p,{date:dateFmt,time:timeFmt,location});
     const n=(p.phone||'').replace(/\D/g,'');
@@ -2316,6 +2336,8 @@ function infoCell(p){
   return `<span class="batch-tag ${batchAccentClass(p.leadType)}">${esc(p.batch||'—')}</span>`;
 }
 
+// Used for a Zoom appointment until you write your own in the Templates screen
+const DEFAULT_ZOOM_APPT='Hi {salutation} {name}, thank you for your time! 😊 Our Zoom session is confirmed for {date} at {time}. I will send you the Zoom link before we start. Looking forward to speaking with you!';
 function lookupTemplate(type,kind){return msgTemplates[type+'_'+kind]||msgTemplates['ekko_'+kind]||'';}
 // What the lead actually holds, for {policy} {premiums} {year}.
 // Policy names are used exactly as you saved them ("Living" stays Living, "Foundation" stays Foundation);
@@ -2547,8 +2569,13 @@ window._templatesModal=()=>{
         <div class="tmpl-resize-grip" title="Drag to resize">⠿</div>
       </div>
       <div class="tmpl-field">
-        <span class="tmpl-label" style="color:${color}">📅 Appointment Set</span>
+        <span class="tmpl-label" style="color:${color}">📅 Appointment Set — PIP <span style="font-weight:400;font-size:10px;opacity:.7">(in person · include {location})</span></span>
         <textarea id="tmpl_${type}_appt" class="tmpl-textarea">${esc(msgTemplates[type+'_appt']||'')}</textarea>
+        <div class="tmpl-resize-grip" title="Drag to resize">⠿</div>
+      </div>
+      <div class="tmpl-field">
+        <span class="tmpl-label" style="color:#38bdf8">💻 Appointment Set — Zoom <span style="font-weight:400;font-size:10px;opacity:.7">(no location needed)</span></span>
+        <textarea id="tmpl_${type}_appt_zoom" class="tmpl-textarea" placeholder="${esc(DEFAULT_ZOOM_APPT)}">${esc(msgTemplates[type+'_appt_zoom']||'')}</textarea>
         <div class="tmpl-resize-grip" title="Drag to resize">⠿</div>
       </div>
       ${customFields}
@@ -2578,12 +2605,13 @@ window._templatesModal=()=>{
     _attachTmplResizeGrip(`tmpl_${type}_reinforce`);
     _attachTmplResizeGrip(`tmpl_${type}_remind`);
     _attachTmplResizeGrip(`tmpl_${type}_appt`);
+    _attachTmplResizeGrip(`tmpl_${type}_appt_zoom`);
     customWaCategories.forEach(c=>_attachTmplResizeGrip(`tmpl_${type}_${c.key}`));
   });
 };
 
 function _captureTmplValues(){
-  const kinds=['precall','missed','reinforce','remind','appt',...customWaCategories.map(c=>c.key)];
+  const kinds=['precall','missed','reinforce','remind','appt','appt_zoom',...customWaCategories.map(c=>c.key)];
   knownBatchTypes().forEach(type=>{
     kinds.forEach(kind=>{
       const el=document.getElementById(`tmpl_${type}_${kind}`);
@@ -2597,7 +2625,7 @@ window._addTmplCategory=()=>{
   const label=prompt('New category name (e.g. "Follow-up Call"):');
   if(!label?.trim())return;
   const key=label.trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'');
-  if(!key||['missed','appt','reinforce'].includes(key)||customWaCategories.find(c=>c.key===key)){
+  if(!key||['missed','appt','appt_zoom','reinforce'].includes(key)||customWaCategories.find(c=>c.key===key)){
     toast('That name already exists or is reserved');return;
   }
   customWaCategories=[...customWaCategories,{key,label:label.trim()}];
@@ -2613,7 +2641,7 @@ window._deleteTmplCategory=(idx)=>{
 
 window._saveTemplates=async()=>{
   _captureTmplValues();
-  const kinds=['precall','missed','reinforce','remind','appt',...customWaCategories.map(c=>c.key)];
+  const kinds=['precall','missed','reinforce','remind','appt','appt_zoom',...customWaCategories.map(c=>c.key)];
   const updated={};
   knownBatchTypes().forEach(type=>{
     kinds.forEach(kind=>{
@@ -5175,6 +5203,6 @@ window._abCalc=()=>{
 };
 
 </script>
-<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 4 Dec 2026, 8:05pm</div>
+<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 4 Dec 2026, 8:35pm</div>
 </body>
 </html>

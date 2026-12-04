@@ -2100,7 +2100,7 @@ async function syncFollowUpToGTasks(prospect){
     const token=await _getGTasksToken();
     const listId=await _getOrCreateTaskList(token);
     const sal=getSal(prospect.gender);
-    const fullName=[sal,prospect.preferredName||prospect.name].filter(Boolean).join(' ');
+    const fullName=[sal,niceName(prospect.preferredName||prospect.name)].filter(Boolean).join(' ');
     const timeStr=prospect.followUpTime?` at ${prospect.followUpTime}`:'';
     const title=`Call ${fullName}${timeStr}`.trim();
     const due=prospect.followUpDate+'T00:00:00.000Z';
@@ -2122,7 +2122,7 @@ async function syncToGoogleCalendar(prospect){
   try{
     const token=await _getGTasksToken();
     const sal=getSal(prospect.gender);
-    const fullName=[sal,prospect.preferredName||prospect.name].filter(Boolean).join(' ');
+    const fullName=[sal,niceName(prospect.preferredName||prospect.name)].filter(Boolean).join(' ');
     const [h,m]=prospect.followUpTime.split(':').map(Number);
     const endMin=h*60+m+30;
     const endH=String(Math.floor(endMin/60)%24).padStart(2,'0');
@@ -2151,7 +2151,7 @@ async function syncApptToGoogleCalendar(prospect,apptDate,apptTime,location){
   try{
     const token=await _getGTasksToken();
     const sal=getSal(prospect.gender);
-    const fullName=[sal,prospect.preferredName||prospect.name].filter(Boolean).join(' ');
+    const fullName=[sal,niceName(prospect.preferredName||prospect.name)].filter(Boolean).join(' ');
     const batchTag=prospect.batch?` (${typeLabel(getBatchType(prospect.batch))})`:'';
     const summary=`${fullName}${batchTag} - 1`;
     const [h,m]=apptTime.split(':').map(Number);
@@ -5175,6 +5175,6 @@ window._abCalc=()=>{
 };
 
 </script>
-<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 4 Dec 2026, 4:55pm</div>
+<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 4 Dec 2026, 8:05pm</div>
 </body>
 </html>

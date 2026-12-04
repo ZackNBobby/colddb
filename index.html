@@ -20,8 +20,10 @@
 
     /* ── Background ── */
     /* Cursor spotlight — a soft glow that follows the mouse (desktop only) */
-    #spotlight{position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:0;transition:opacity .35s ease;
-      background:radial-gradient(260px circle at var(--sx,50%) var(--sy,50%),rgba(255,200,90,.1),rgba(255,200,90,.035) 45%,transparent 70%);}
+    #spotlight{position:fixed;inset:0;z-index:9990;pointer-events:none;opacity:0;transition:opacity .25s ease;
+      background:
+        radial-gradient(70px circle at var(--sx,50%) var(--sy,50%),rgba(255,214,120,.22),transparent 100%),
+        radial-gradient(340px circle at var(--sx,50%) var(--sy,50%),rgba(255,190,70,.20),rgba(255,190,70,.08) 50%,transparent 100%);}
     #spotlight.on{opacity:1;}
     @media(hover:none),(pointer:coarse),(prefers-reduced-motion:reduce){#spotlight{display:none;}}
     .bg-scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;}
@@ -5173,6 +5175,6 @@ window._abCalc=()=>{
 };
 
 </script>
-<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 4 Dec 2026, 1:10pm</div>
+<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 4 Dec 2026, 4:55pm</div>
 </body>
 </html>

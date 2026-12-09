@@ -417,6 +417,8 @@
     .picker-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
 
     /* Notes tooltip */
+    .note-ico{font-size:12px;margin-right:4px;cursor:help;display:inline-block;padding:0 1px;filter:drop-shadow(0 0 3px rgba(251,191,36,.55));}
+    .note-ico:hover{transform:scale(1.25);}
     .notes-tip{position:fixed;z-index:8000;background:rgba(6,13,24,.97);border:1px solid var(--border);border-radius:10px;padding:10px 13px;font-size:12px;color:var(--muted);max-width:280px;pointer-events:none;backdrop-filter:blur(20px);box-shadow:0 8px 32px rgba(0,0,0,.6);line-height:1.5;white-space:pre-wrap;word-break:break-word;}
 
     /* Follow-up */
@@ -2013,6 +2015,21 @@ function fuClass(d){if(!d)return '';const t=today();return d<t?'fu-overdue':d===
 function needsFollowUp(p){return p.status==='Met'&&!p.purchased&&p.status!=='Cancelled'&&p.status!=='Cold';}
 // "Has notes" means you actually typed and saved one via the note box —
 // NOT the CSV's Extra Note/Remarks column, which can carry unrelated import data.
+// Name cell in the lead list: ⭐ referral, 📝 when the lead has notes (hover shows them), then the name
+function pNameAttrs(p){return hasUserNotes(p)?`onmouseenter="window._showNotesTip(event,'${p.id}')" onmousemove="window._moveTip(event)" onmouseleave="window._hideTip()"`:'';}
+function pNameHtml(p){
+  return`${p.referral?'<span style="font-size:9px;margin-right:3px">⭐</span>':''}${hasUserNotes(p)?`<span class="note-ico" onmouseenter="event.stopPropagation();window._showNotesTip(event,'${p.id}')" onmousemove="window._moveTip(event)" onmouseleave="window._hideTip()">📝</span>`:''}${esc(p.name)}`;
+}
+// Update the name cell on screen straight away (no refresh needed) after notes change
+function patchNoteIcon(p){
+  const el=document.querySelector(`tr[data-id="${p.id}"] .p-name`);if(!el)return;
+  el.innerHTML=pNameHtml(p);
+  if(hasUserNotes(p)){
+    el.setAttribute('onmouseenter',`window._showNotesTip(event,'${p.id}')`);
+    el.setAttribute('onmousemove','window._moveTip(event)');
+    el.setAttribute('onmouseleave','window._hideTip()');
+  }else{['onmouseenter','onmousemove','onmouseleave'].forEach(a=>el.removeAttribute(a));window._hideTip&&window._hideTip();}
+}
 function hasUserNotes(p){return(p.followUpHistory||[]).some(h=>h.type==='note');}
 function userNotesPreview(p){
   return(p.followUpHistory||[]).filter(h=>h.type==='note').map(h=>`${h.date}: ${h.note}`).join('\n');
@@ -3596,7 +3613,7 @@ function renderList(){
     return `<tr class="${cls}" data-id="${p.id}" style="animation-delay:${Math.min(i*.025,.4)}s"
         onclick="window._select('${p.id}')">
       <td>
-        <div class="p-name" ${hasNotes?`onmouseenter="event.stopPropagation();window._showTip(event,'${esc(userNotesPreview(p).replace(/'/g,"\\'").replace(/\n/g,'\\n'))}')" onmouseleave="window._hideTip()"`:''}>${p.referral?'<span style="font-size:9px;margin-right:3px">⭐</span>':''}${hasNotes?'<span style="font-size:9px;margin-right:3px" title="Has notes — hover to preview">📝</span>':''}${esc(p.name)}</div>
+        <div class="p-name" ${pNameAttrs(p)}>${pNameHtml(p)}</div>
         ${p.preferredName?`<div class="p-aka">aka ${esc(p.preferredName)}</div>`:''}
         ${p.referredBy?`<div class="p-aka" style="color:var(--gold);opacity:.8">via ${esc(p.referredBy)}</div>`:''}
         <div class="type-btns" style="display:${p.met?'flex':'none'}">
@@ -3640,6 +3657,14 @@ function renderList(){
 }
 
 // Notes tooltip
+window._showNotesTip=(e,id)=>{
+  const p=prospects.find(x=>x.id===id);if(!p||!hasUserNotes(p))return;
+  window._showTip(e,userNotesPreview(p));
+};
+window._moveTip=e=>{
+  const tip=document.getElementById('notesTip');if(!tip||tip.style.display==='none')return;
+  tip.style.left=Math.min(e.clientX+14,window.innerWidth-300)+'px';tip.style.top=(e.clientY+14)+'px';
+};
 window._showTip=(e,notes)=>{
   const tip=document.getElementById('notesTip');
   tip.textContent=notes.replace(/\\n/g,'\n');
@@ -3652,6 +3677,7 @@ window._hideTip=()=>{document.getElementById('notesTip').style.display='none';};
 
 // Actions
 window._select=id=>{
+  if(selectedId&&selectedId!==id)flushNoteDraft();
   // Swap selected class without re-rendering the whole list
   if(selectedId){
     const old=document.querySelector(`tr[data-id="${selectedId}"]`);
@@ -3836,7 +3862,20 @@ function openDetail(p){
   renderDetailContent(p);
   document.getElementById('detailInner').scrollTop=0;
 }
+// If you typed a note and then closed the panel or opened another lead, save it instead of losing it
+function flushNoteDraft(){
+  if(!selectedId)return;
+  const inp=document.getElementById('d_note_input');const note=(inp?.value||'').trim();
+  if(!note)return;
+  const p=prospects.find(x=>x.id===selectedId);if(!p)return;
+  inp.value='';
+  const hist=[...(p.followUpHistory||[]),{date:today(),note,type:'note',updatedAt:new Date().toISOString()}];
+  p.followUpHistory=hist;patchNoteIcon(p);
+  updateProspect(p.id,{followUpHistory:hist});
+  toast('📝 Note saved');
+}
 function closeDetail(){
+  flushNoteDraft();
   document.getElementById('detailPane').classList.remove('open');
   if(selectedId){
     const row=document.querySelector(`tr[data-id="${selectedId}"]`);
@@ -3874,6 +3913,7 @@ function apptLabel(dateStr){
   return`In ${days} days`;
 }
 function renderDetailContent(p){
+  patchNoteIcon(p);   // keep the 📝 icon in the lead list in step with the notes
   const isAXS=p.leadType==='axs';
   const ICONS={followup:'📅',note:'📝',appt:'📆',status:'🔄'};
   const rawHist=p.followUpHistory||[];
@@ -3983,6 +4023,9 @@ window._saveDetail=async(id,type)=>{
   const newFU=document.getElementById('d_followup').value;
   const newAppt=document.getElementById('d_appt').value;
   let hist=[...(p.followUpHistory||[])];
+  // A note typed in the box but not yet added with "+ Note" is saved too — never lost
+  const _typedNote=(document.getElementById('d_note_input')?.value||'').trim();
+  if(_typedNote)hist.push({date:today(),note:_typedNote,type:'note',updatedAt:new Date().toISOString()});
   if(newFU!==(p.followUpDate||'')){
     const note=p.followUpDate?`Follow-up changed: ${p.followUpDate} → ${newFU||'cleared'}`:`Follow-up set to ${newFU}`;
     hist.push({date:today(),note,type:'followup',updatedAt:new Date().toISOString()});
@@ -5203,6 +5246,6 @@ window._abCalc=()=>{
 };
 
 </script>
-<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 4 Dec 2026, 8:35pm</div>
+<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 9 Dec 2026, 12:50pm</div>
 </body>
 </html>

@@ -2030,9 +2030,11 @@ function patchNoteIcon(p){
     el.setAttribute('onmouseleave','window._hideTip()');
   }else{['onmouseenter','onmousemove','onmouseleave'].forEach(a=>el.removeAttribute(a));window._hideTip&&window._hideTip();}
 }
-function hasUserNotes(p){return(p.followUpHistory||[]).some(h=>h.type==='note');}
+// A note is anything you wrote: typed in the notes box ('note') or in the Met pop-up ('met_note', older saves)
+function isNoteEntry(h){return h&&(h.type==='note'||h.type==='met_note');}
+function hasUserNotes(p){return(p.followUpHistory||[]).some(isNoteEntry);}
 function userNotesPreview(p){
-  return(p.followUpHistory||[]).filter(h=>h.type==='note').map(h=>`${h.date}: ${h.note}`).join('\n');
+  return(p.followUpHistory||[]).filter(isNoteEntry).map(h=>`${h.date}: ${h.note}`).join('\n');
 }
 window._dobHint=(inputId,hintId)=>{
   const raw=document.getElementById(inputId)?.value.trim()||'';
@@ -3788,7 +3790,7 @@ window._saveMetCapture=async(id)=>{
   const upd={};
   if(heat)upd.interestLevel=heat;
   if(note){
-    const hist=[...(p.followUpHistory||[]),{date:today(),note,type:'met_note',updatedAt:new Date().toISOString()}];
+    const hist=[...(p.followUpHistory||[]),{date:today(),note,type:'note',updatedAt:new Date().toISOString()}];
     upd.followUpHistory=hist;
   }
   await updateProspect(id,upd,false);
@@ -3918,8 +3920,8 @@ function renderDetailContent(p){
   const ICONS={followup:'📅',note:'📝',appt:'📆',status:'🔄'};
   const rawHist=p.followUpHistory||[];
   const histHtml=rawHist.map((h,i)=>({h,i})).reverse().map(({h,i})=>{
-    const icon=h.type==='appt'?ICONS.appt:h.type==='note'?ICONS.note:h.type==='status'?ICONS.status:ICONS.followup;
-    const actions=h.type==='note'?`<span class="fu-entry-actions">
+    const icon=h.type==='appt'?ICONS.appt:isNoteEntry(h)?ICONS.note:h.type==='status'?ICONS.status:ICONS.followup;
+    const actions=isNoteEntry(h)?`<span class="fu-entry-actions">
       <span class="fu-entry-action" onclick="window._editNoteEntry('${p.id}',${i})" title="Edit">✎</span>
       <span class="fu-entry-action del" onclick="window._deleteNoteEntry('${p.id}',${i})" title="Delete">✕</span>
     </span>`:'';
@@ -5246,6 +5248,6 @@ window._abCalc=()=>{
 };
 
 </script>
-<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 9 Dec 2026, 12:50pm</div>
+<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 9 Dec 2026, 1:55pm</div>
 </body>
 </html>

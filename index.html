@@ -2760,7 +2760,10 @@ function _statsRange(start,end){
   const apptProspects=prospects.filter(p=>p.appointmentDate&&p.appointmentDate>=start&&p.appointmentDate<=end);
   const contactedP=calledInPeriod.filter(p=>p.contacted);
   const apptSetP=calledInPeriod.filter(p=>p.meetingSet);
-  const metP=calledInPeriod.filter(p=>p.met);
+  // Met = anyone I called this period who has met, PLUS anyone I actually met this period even if my last call was on another day
+  // (e.g. called last week, met this week, or called again after the meeting).
+  const metDay=p=>p.metDate||p.appointmentDate||p.lastCalledDate||'';
+  const metP=prospects.filter(p=>p.met&&((p.lastCalledDate&&p.lastCalledDate>=start&&p.lastCalledDate<=end)||(metDay(p)>=start&&metDay(p)<=end)));
   const convP=calledInPeriod.filter(p=>p.purchased);
   return{
     called:calledInPeriod.length,calledProspects:calledInPeriod,
@@ -5248,6 +5251,6 @@ window._abCalc=()=>{
 };
 
 </script>
-<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 9 Dec 2026, 1:55pm</div>
+<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 19 Dec 2026, 5:50pm</div>
 </body>
 </html>

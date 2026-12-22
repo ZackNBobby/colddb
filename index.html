@@ -1632,10 +1632,109 @@ window._clFontAdj=delta=>{
   renderSales();
 };
 
+
+// ── FWD / Singlife (3rd party) — rates copied from the Comms Tracker ──
+const FWD_RATES={5:30,6:35,7:40,8:45,9:50,10:55,11:59,12:63,13:65,14:67.5,15:68,16:68.5,17:69,18:70,19:70.5,20:71,21:71.5,22:72,23:72.5,24:73.5,25:74};
+const FWD_PROD={"FWD Future First":{terms:Object.keys(FWD_RATES).map(k=>({l:k+" years",y:FWD_RATES[k]}))}};
+// ── Singlife products ── (Gross Year-1 remuneration, Singlife Remuneration Schedule wef 23-Sep-2026)
+const _SLT=(...a)=>a.map(([l,y])=>({l,y}));
+const _SL_PAY=[["Single Premium",7.00],["Limited Pay - 3 years",12.60],["Limited Pay - 5 years",24.20],["Limited Pay - 10 years",38.50]];
+const _SL_RW=["Critical Illness Premium Waiver II","Payer Critical Illness Premium Waiver II","Payer Premium Waiver Benefit","Critical Illness Premium Waiver (2025)","Early Critical Illness Premium Waiver (2025)","Payer Critical Illness Premium Waiver (2025)","Payer Early Critical Illness Premium Waiver (2025)","Cancer Premium Waiver (2025)","EasyPayer Premium Waiver","EasyTerm"];
+const SINGLIFE_PROD={
+  "Singlife Elite Term II":{
+    riders:["CI Premium Waiver II (Singlife)","Payer CI Premium Waiver II (Singlife)","Payer Premium Waiver (Singlife)"],
+    terms:_SLT(["1 Year",14.99],["2 Years",16.50],["3 Years",24.70],["4 Years",32.99],["5 Years",41.20],["6 Years",47.79],["7 Years",53.90],["8 Years",59.40],["9 Years",64.30],["10-14 Years",68.69],["15-19 Years",71.50],["20-24 Years",74.79],["25+ Years",82.50])
+  },
+  "Singlife Elite Term II (Limited Pay)":{
+    riders:["CI Premium Waiver II (Singlife)","Payer CI Premium Waiver II (Singlife)","Payer Premium Waiver (Singlife)"],
+    terms:_SLT(["1 Year",10.00],["2 Years",11.00],["3 Years",16.50],["4 Years",22.00],["5 Years",41.20],["6 Years",46.70],["7 Years",50.00],["8 Years",53.90],["9 Years",58.80],["10-14 Years",63.79],["15-19 Years",69.29],["20-24 Years",74.79],["25+ Years",82.50])
+  },
+  "Singlife Multipay CI II":{terms:_SLT(["10-14 Years",68.69],["15-19 Years",71.50],["20-24 Years",74.79],["25+ Years",82.50])},
+  "Singlife Comprehensive Critical Illness II":{terms:_SLT(["10-14 Years",68.69],["15-19 Years",71.50],["20-24 Years",74.79],["25+ Years",82.50])},
+  "Singlife Essential Critical Illness II":{terms:_SLT(["15-19 Years",71.50],["20-24 Years",74.75],["25+ Years",82.42])},
+  "Singlife Disability Income":{terms:_SLT(["5 years",35.10],["6 to 10 years",35.10],["11 to 12 years",38.74],["13 to 14 years",45.76],["15 to 16 years",52.65],["17 to 18 years",59.80],["19 to 20 years",66.82],["21 to 22 years",73.84],["23 to 24 years",80.86],["25 years & above",88.01])},
+  "Singlife Simple Term":{terms:_SLT(["Single rate (EzSub)",10.00])},
+  "Singlife Maternity Care":{terms:_SLT(["Single Premium",6.00])},
+  "Singlife Steadypay Saver":{riders:_SL_RW,terms:_SLT(["12 Years",35.20],["15 Years",42.90],["18 Years",51.70],["25 Years",57.20])},
+  "Singlife Legacy Income":{riders:_SL_RW,terms:_SLT(..._SL_PAY)},
+  "Singlife Flexi Life Income II":{riders:_SL_RW,terms:_SLT(..._SL_PAY,["Limited Pay - 15 years",55.00],["Limited Pay - 20 years",68.70],["Limited Pay - 25 years",82.50])},
+  "Singlife Flexi Retirement II":{riders:["Singlife Care Income Plus Cover",..._SL_RW],terms:_SLT(["Single Premium",7.00],["Limited Pay - 5 years",17.80],["Limited Pay - 10 years",38.50],["Limited Pay - 15 years",55.00],["Limited Pay - 20 years",68.70],["Limited Pay - 25 years",82.50])},
+  "Singlife Savvy Invest II":{riders:_SL_RW,terms:_SLT(["3 years (Fixed)",10.00],["5 years (Fixed)",18.00],["5 years (Flexible)",10.00],["10 years (Fixed)",70.00],["10 years (Flexible)",25.00],["20 years (Flexible)",80.00])},
+  "Singlife Legacy Invest":{riders:_SL_RW,terms:_SLT(["Single Premium",5.00],["Limited Pay - 3 years",11.00],["Limited Pay - 5 years",19.20],["Limited Pay - 10 years",30.20])},
+  "Singlife Digital Saver II":{terms:_SLT(["Single Premium",0.35])},
+  "Singlife Whole Life Choice":{riders:[..._SL_RW,"Level Term Assurance Benefit"],terms:_SLT(["Participating: 10 to 14 years",46.70],["Participating: 15 to 19 years",60.50],["Participating: 20 to 24 years",74.20],["Participating: 25 years & above",90.70],["Additional cover: 5 Years",41.20],["Additional cover: 6 Years",47.80],["Additional cover: 7 Years",53.90],["Additional cover: 8 Years",59.40],["Additional cover: 9 Years",64.30],["Additional cover: 10 to 14 Years",68.70],["Additional cover: 15 to 19 Years",71.50],["Additional cover: 20 to 24 Years",74.80],["Additional cover: 25 Years & above",93.50])},
+  "Singlife Smart Saver":{riders:_SL_RW,terms:_SLT(
+    ["Term 10-19y: Single Premium",6.50],["Term 20-25y: Single Premium",6.80],["Term 10-19y: 3-Year Pay",6.10],["Term 20-25y: 3-Year Pay",7.70],["Term 10-19y: 5-Year Pay",13.20],["Term 20-25y: 5-Year Pay",15.90],
+    ["Term 10-19y: 10-Year Pay",26.40],["Term 20-25y: 10-Year Pay",29.70],["Term 12-19y: 12-Year Pay",31.90],["Term 20-25y: 12-Year Pay",35.20],["Term 15-19y: 15-Year Pay",39.60],["Term 20-25y: 15-Year Pay",42.90],
+    ["Term 18-19y: 18-Year Pay",47.30],["Term 20-25y: 18-Year Pay",51.70],["Term 20-25y: 20-Year Pay",52.80],["Term 25y: 25-Year Pay",57.20],
+    ["To age 99: Single Premium",7.00],["To age 99: 3-Year Pay",12.60],["To age 99: 5-Year Pay",24.20],["To age 99: 10-Year Pay",38.50],["To age 99: 12-Year Pay",45.10],["To age 99: 15-Year Pay",55.00],["To age 99: 18-Year Pay",63.20],["To age 99: 20-Year Pay",68.70],["To age 99: 25-Year Pay",82.50])},
+  "Singlife Smart Saver Plus":{riders:_SL_RW,terms:_SLT(
+    ["Term 10-19y: Single Premium",6.50],["Term 20-25y: Single Premium",6.80],["Term 10-19y: 3-Year Pay",6.10],["Term 20-25y: 3-Year Pay",7.70],["Term 10-19y: 5-Year Pay",13.20],["Term 20-25y: 5-Year Pay",15.90],
+    ["Term 10-19y: 10-Year Pay",26.40],["Term 20-25y: 10-Year Pay",29.70],["Term 12-19y: 12-Year Pay",31.90],["Term 20-25y: 12-Year Pay",35.20],["Term 15-19y: 15-Year Pay",39.60],["Term 20-25y: 15-Year Pay",42.90],
+    ["Term 18-19y: 18-Year Pay",47.30],["Term 20-25y: 18-Year Pay",51.70],["Term 20-25y: 20-Year Pay",52.80],
+    ["To age 99: Single Premium",7.00],["To age 99: 3-Year Pay",12.60],["To age 99: 5-Year Pay",24.20],["To age 99: 10-Year Pay",38.50],["To age 99: 12-Year Pay",45.10],["To age 99: 15-Year Pay",55.00],["To age 99: 18-Year Pay",63.20],["To age 99: 20-Year Pay",68.70],["To age 99: 25-Year Pay",82.50])},
+  "Singlife Heritage Income":{riders:_SL_RW,terms:_SLT(["Single Premium",7.00],["Limited Pay - 3 years",12.60],["Limited Pay - 5 years",24.20])},
+  "Singlife Heritage Reserve - Classic":{riders:_SL_RW,terms:_SLT(["Single Premium",7.00],["Limited Pay - 3 years",12.60],["Limited Pay - 5 years",33.00])},
+  "Singlife Heritage Reserve - Prestige":{riders:_SL_RW,terms:_SLT(["Single Premium",8.50],["Limited Pay - 3 years",20.30],["Limited Pay - 5 years",41.20])},
+  // ── Accident & Health (Gross, Year 1) ──
+  "Singlife Shield":{terms:_SLT(["Plan 1 & 2",40.00],["Plan 3",30.00],["Standard Plan",30.00],["Starter",15.00],["Plan 1 & 2 (Foreigner)",40.00])},
+  "Singlife Health Plus":{terms:_SLT(["Plan 1 (Private)",30.00],["Plan 1 (Private Prime)",15.00],["Plan 2 (Public)",30.00],["Plan 2 (Public Prime)",30.00],["Plan 3 (Public)",20.00],["Plan 3 (Public Prime)",20.00],["Starter",15.00])},
+  "Singlife Cancer Cover Plus II":{terms:_SLT(["Yearly",82.50])},
+  "Singlife ElderShield Standard":{terms:_SLT(["Limited Premium Option",54.99],["Lifetime Premium",80.04])},
+  "Singlife ElderShield Plus":{terms:_SLT(["Lifetime Premium",80.04])},
+  "Singlife CareShield Standard":{terms:_SLT(["Limited Premium",79.99],["Lifetime Premium",79.99])},
+  "Singlife CareShield Plus":{terms:_SLT(["Limited Premium",79.99],["Lifetime Premium",79.99])},
+  "Singlife Dementia Cover":{terms:_SLT(["Yearly (EzSub)",79.99])},
+  "Singlife Accident Care":{terms:_SLT(["Lite / Standard",40.00],["Plus / Prestige / Pinnacle",50.00],["Attached rider",40.00])},
+  "Singlife Family Accident Care":{terms:_SLT(["Standard",40.00],["Prestige",50.00],["Attached rider",40.00])}
+};
+const _SL_RI=_SLT(["5 Years",29.12],["6 Years",29.12],["7 Years",29.12],["8 Years",29.51],["9 Years",33.15],["10 Years",36.92],["11 Years",40.56],["12 Years",44.33],["13 Years",47.97],["14 Years",51.61],["15 Years",55.38],["16 Years",59.15],["17 Years",62.66],["18 Years",66.56],["19 Years",70.20],["20 Years",73.84],["21 Years",77.61],["22 Years",81.25],["23 Years",84.89],["24 Years",88.66],["25+ Years",92.30]);
+const _SL_RI3=[{l:"3 Years",y:29.12},{l:"4 Years",y:29.12},..._SL_RI];
+const SL_RIDER_TERMS={
+  "CI Premium Waiver II (Singlife)":_SL_RI,
+  "Payer CI Premium Waiver II (Singlife)":_SL_RI,
+  "Payer Premium Waiver (Singlife)":_SL_RI,
+  "Singlife Care Income Plus Cover":_SLT(["Single Premium",15.00],["Limited Pay - 5 years",41.20],["Limited Pay - 10 years",68.70],["Limited Pay - 15 years",71.50],["Limited Pay - 20 years",74.80],["Limited Pay - 25 years",82.50]),
+  "Level Term Assurance Benefit":_SLT(["10 to 82 years",38.20])
+};
+_SL_RW.forEach(n=>{SL_RIDER_TERMS[n]=_SL_RI3;});
+function getSLRiderRate(n,t){const terms=SL_RIDER_TERMS[n];if(!terms)return null;const f=terms.find(x=>x.l===t);return f?f:null;}
+
+const _INC={PROD,RIDER_TERMS,PROD_CATS};
+const _TP_PROD_CATS={FWD:[{label:"FWD",products:["FWD Future First"]}],Singlife:[{label:"Singlife",products:Object.keys(SINGLIFE_PROD)}]};
+// Second Firebase app = the Comms Tracker's own database (separate project)
+const COMMS_FB={apiKey:"AIzaSyB1rNNjgnpI6p6xYFxdXCD-k8sdq2SHoBw",authDomain:"zack-comms-tracker-iafa.firebaseapp.com",projectId:"zack-comms-tracker-iafa",storageBucket:"zack-comms-tracker-iafa.firebasestorage.app",messagingSenderId:"889861149236",appId:"1:889861149236:web:8488f5336ab9d2475bb061"};
+const commsApp=initializeApp(COMMS_FB,'comms');
+const commsDb=getFirestore(commsApp);
+const commsAuth=getAuth(commsApp);
+let _commsSales=null;
+async function commsEnsureLogin(){
+  if(commsAuth.currentUser)return true;
+  try{await signInWithPopup(commsAuth,new GoogleAuthProvider());return !!commsAuth.currentUser;}catch(e){return false;}
+}
+async function commsLoadIncomeSales(){
+  const snap=await getDocs(collection(commsDb,'sales'));
+  _commsSales=[];snap.forEach(d=>_commsSales.push(d.data()));return _commsSales;
+}
+// Same rule as the Comms Tracker: previous quarter's Income credits decide 0.70 / 0.75 / 0.80
+function commsBending(saleDate,allSales){
+  const dt=new Date(saleDate+"T00:00:00"),yr=dt.getFullYear(),mo=dt.getMonth();
+  let pqMos,pqYr=yr;
+  if(mo<=2){pqMos=[9,10,11];pqYr=yr-1;}else if(mo<=5){pqMos=[0,1,2];}else if(mo<=8){pqMos=[3,4,5];}else{pqMos=[6,7,8];}
+  const cr=(allSales||[]).filter(x=>{const d=new Date(x.date+"T00:00:00");return d.getFullYear()===pqYr&&pqMos.includes(d.getMonth());}).reduce((a,x)=>a+(x.totalCredit||0),0);
+  if(cr>=140000)return{factor:0.8,label:"High (0.80)",tier:"high",credits:cr};
+  if(cr>=97000)return{factor:0.75,label:"Mid (0.75)",tier:"mid",credits:cr};
+  return{factor:0.7,label:"Base (0.70)",tier:"base",credits:cr};
+}
+
 function closingModal(existing=null){
   const isEdit=!!existing;
   // cmRiders: [{name, term, premium}]
   let cmRiders=(existing?.riders||[]).map(r=>({...r}));
+  let cmIns=existing?.insurer||'Income';
+  let PROD=cmIns==='FWD'?FWD_PROD:cmIns==='Singlife'?SINGLIFE_PROD:_INC.PROD;
+  let RIDER_TERMS=cmIns==='Singlife'?SL_RIDER_TERMS:_INC.RIDER_TERMS;
+  let PROD_CATS=cmIns==='Income'?_INC.PROD_CATS:_TP_PROD_CATS[cmIns];
 
   const batchOpts=batches.map(b=>`<option value="${esc(b.name)}|${b.type}" ${existing&&existing.batchName===b.name?'selected':''}>${esc(b.name)} (${typeLabel(b.type).toUpperCase()})</option>`).join('');
   const prodOpts=PROD_CATS.map(cat=>`<optgroup label="${esc(cat.label)}">${cat.products.map(p=>`<option value="${esc(p)}" ${existing?.product===p?'selected':''}>${esc(p)}</option>`).join('')}</optgroup>`).join('');
@@ -1655,10 +1754,13 @@ function closingModal(existing=null){
           <input type="hidden" id="cm_prospect_id" value="${esc(existing?.prospectId||'')}"/>
         </div>
       </div>
-      <div class="fg"><label>Date Closed</label><input id="cm_date" type="date" value="${existing?.closedDate||today()}"/></div>
+      <div class="fg"><label>Date Closed</label><input id="cm_date" type="date" value="${existing?.closedDate||today()}" onchange="window._cmCalc&&window._cmCalc()"/></div>
     </div>
     <div class="field-row single"><div class="fg"><label>Batch</label>
       <select id="cm_batch"><option value="">— Select batch —</option>${batchOpts}</select>
+    </div></div>
+    <div class="field-row single"><div class="fg"><label>Insurer</label>
+      <select id="cm_ins" onchange="window._cmOnIns()">${['Income','FWD','Singlife'].map(i=>`<option value="${i}" ${cmIns===i?'selected':''}>${i==='Income'?'Income (own)':i+' (3rd party → also goes to Comms Tracker)'}</option>`).join('')}</select>
     </div></div>
     <div class="field-row single"><div class="fg"><label>Base Product</label>
       <select id="cm_product" onchange="window._cmOnProd()"><option value="">— Select product —</option>${prodOpts}</select>
@@ -1757,6 +1859,18 @@ function closingModal(existing=null){
     }
   };
 
+  window._cmOnIns=()=>{
+    cmIns=document.getElementById('cm_ins').value;
+    PROD=cmIns==='FWD'?FWD_PROD:cmIns==='Singlife'?SINGLIFE_PROD:_INC.PROD;
+    RIDER_TERMS=cmIns==='Singlife'?SL_RIDER_TERMS:_INC.RIDER_TERMS;
+    PROD_CATS=cmIns==='Income'?_INC.PROD_CATS:_TP_PROD_CATS[cmIns];
+    const ps=document.getElementById('cm_product');
+    ps.innerHTML='<option value="">— Select product —</option>'+PROD_CATS.map(cat=>`<optgroup label="${esc(cat.label)}">${cat.products.map(p=>`<option value="${esc(p)}">${esc(p)}</option>`).join('')}</optgroup>`).join('');
+    if(cmIns==='FWD'){ps.value='FWD Future First';}
+    window._cmOnProd();
+    if(cmIns!=='Income'&&!_commsSales&&commsAuth.currentUser){commsLoadIncomeSales().then(()=>window._cmCalc()).catch(()=>{});}
+  };
+
   window._cmOnProd=()=>{
     const p=document.getElementById('cm_product').value;
     const termSel=document.getElementById('cm_term');
@@ -1794,6 +1908,13 @@ function closingModal(existing=null){
       const term=PROD[p].terms.find(x=>x.l===t);
       if(term){baseComm=ape*term.y/100;hasBase=true;}
     }
+    let bf=1,bfTxt='';
+    if(cmIns!=='Income'){
+      const dt=document.getElementById('cm_date').value||today();
+      const bd=commsBending(dt,_commsSales);
+      bf=bd.factor;bfTxt=` × bending ${bd.factor.toFixed(2)}${_commsSales?'':' (estimate — real one is checked when saving)'}`;
+      if(cmIns==='FWD')baseComm=baseComm*0.8; // Income keeps 20% of FWD premium
+    }
     let riderComm=0;
     cmRiders.forEach(r=>{
       const rTerms=RIDER_TERMS[r.name]||[];
@@ -1801,13 +1922,14 @@ function closingModal(existing=null){
       const rRate=needsTerm?(rTerms.find(x=>x.l===r.term)||null):rTerms[0]||null;
       if(rRate&&r.premium)riderComm+=(parseFloat(r.premium)||0)*rRate.y/100;
     });
+    if(cmIns!=='Income'){baseComm*=bf;riderComm*=bf;}
     if(hasBase||riderComm>0){
       const total=baseComm+riderComm;
       document.getElementById('cm_comm').value=total.toFixed(2);
       const parts=[];
       if(hasBase)parts.push(`Base: S$${baseComm.toFixed(2)}`);
       if(riderComm>0)parts.push(`Riders: S$${riderComm.toFixed(2)}`);
-      lbl.textContent=`— ${parts.join(' + ')} (editable)`;lbl.style.color='#4ade80';
+      lbl.textContent=`— ${parts.join(' + ')}${bfTxt} (editable)`;lbl.style.color='#4ade80';
     }else{lbl.textContent='— select product + term + APE to auto-fill';lbl.style.color='';}
   };
 
@@ -1829,8 +1951,39 @@ function closingModal(existing=null){
     if(!ape){toast('Please enter an APE amount');return;}
     const[batchName,batchType]=batchVal.split('|');
     const riders=cmRiders.map(r=>({name:r.name,term:r.term||'',premium:parseFloat(r.premium)||0}));
-    const data={name,batchName,batchType,product,term,ape,commission,riders,closedDate,notes,prospectId};
+    const data={name,batchName,batchType,product,term,ape,commission,riders,closedDate,notes,prospectId,insurer:cmIns};
     try{
+      if(cmIns!=='Income'){
+        if(!product||!term){toast('Please select a product and term');return;}
+        // sign in to the Comms Tracker first (must happen right after the tap so the pop-up is allowed)
+        const ok=await commsEnsureLogin();
+        let synced=false,cid=existing?.commsDocId||'';
+        if(ok){
+          try{
+            if(!_commsSales)await commsLoadIncomeSales();
+            const bend=commsBending(closedDate,_commsSales);
+            const mo=new Date(closedDate+"T00:00:00").getMonth();
+            const pm=new Date(closedDate+"T00:00:00");pm.setDate(1);pm.setMonth(pm.getMonth()+1);
+            const payoutMonth=pm.toLocaleDateString("en-SG",{month:"short",year:"numeric"});
+            const common={date:closedDate,clientName:name,annualPremium:ape,bendFactor:bend.factor,bendLabel:bend.label,bendTier:bend.tier,bendCredits:bend.credits,payoutMonth,quarter:'Q'+(Math.floor(mo/3)+1),month:mo,source:'colddb'};
+            let obj,coll;
+            if(cmIns==='FWD'){
+              const yrs=parseInt(term)||5;const rate=FWD_RATES[Math.min(Math.max(yrs,5),25)];
+              obj={...common,term:yrs,commRate:rate,commission:ape*0.8*(rate/100)*bend.factor,company:'FWD',product:'FWD Future First'};coll='fwd_sales';
+            }else{
+              const selT=SINGLIFE_PROD[product].terms.find(x=>x.l===term);
+              const baseComm=ape*(selT.y/100)*bend.factor;
+              const rd=riders.filter(r=>r.name&&r.premium>0).map(r=>{const t=(SL_RIDER_TERMS[r.name]||[]);const f=t.length>1?t.find(x=>x.l===r.term):t[0];return{name:r.name,riderTerm:r.term||'',premium:r.premium,commRate:f?f.y:0,comm:f?r.premium*(f.y/100)*bend.factor:0};});
+              const rComm=rd.reduce((a,r)=>a+r.comm,0);
+              obj={...common,product,term,commRate:selT.y,baseComm,riders:rd,riderComm:rComm,commission:baseComm+rComm,company:'Singlife'};coll='singlife_sales';
+            }
+            if(cid)await updateDoc(doc(commsDb,coll,cid),obj);
+            else cid=(await addDoc(collection(commsDb,coll),obj)).id;
+            synced=true;
+          }catch(e){console.warn('Comms sync failed',e);toast('Saved in ColdDB, but Comms Tracker said no: '+(e.code||e.message));}
+        }else{toast('Saved in ColdDB. Comms Tracker sign-in did not finish, so it was not sent.');}
+        data.commsSynced=synced;if(cid)data.commsDocId=cid;
+      }
       if(isEdit){
         await updateDoc(doc(db,'closings',existing.id),data);
         const idx=closings.findIndex(c=>c.id===existing.id);
@@ -1861,6 +2014,7 @@ function closingModal(existing=null){
           toast('Closing logged ✓');
         }
       }
+      if(cmIns!=='Income')toast(data.commsSynced?'Logged ✓ and sent to Comms Tracker':'Logged in ColdDB only — NOT sent to Comms Tracker',6000);
       modal.remove();
       renderSales();
     }catch(e){toast('Error: '+e.message);}
@@ -5251,6 +5405,6 @@ window._abCalc=()=>{
 };
 
 </script>
-<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 19 Dec 2026, 5:50pm</div>
+<div id="appVer" style="position:relative;z-index:1;text-align:center;font-size:10px;color:var(--dim);padding:6px 0 14px;opacity:.7">Version: 22 Dec 2026, 4:10pm</div>
 </body>
 </html>
